@@ -7,12 +7,8 @@
 | ID | GitHub | 嚴重程度 | 問題 | 影響 | 計劃 |
 | --- | --- | --- | --- | --- | --- |
 | GB-1 | — | 低 | 超寬螢幕主頁左右大片留白 | 桌面瀏覽器觀感 | 之後加最大寬度內嘅裝飾或關卡地圖 |
-| GB-2 | [#1](https://github.com/Nihil-Cyber/gmae-box/issues/1) | 中 | 玩家名稱寫死 Wesley | 其他小朋友用唔到個人化問候 | 加設定頁，預設仍可係 Wesley |
-| GB-3 | [#2](https://github.com/Nihil-Cyber/gmae-box/issues/2) | 中 | 未有錯題本 | 答錯之後冇得集中複習 | 紀錄錯題，主頁加「再練一次」 |
-| GB-4 | [#3](https://github.com/Nihil-Cyber/gmae-box/issues/3) | 低 | 數獨「提示」只填空格，唔會改正填錯嘅格 | 填錯之後靠提示都完成唔到 | 提示優先修正衝突格，再填空格 |
-| GB-5 | — | 低 | 連續猛撳數獨提示，同一輪更新可能只填一格 | 自動化／連撳時 | 用 functional state update |
 | GB-7 | — | 低 | 未有離線 PWA 安裝 | 加到主畫面之後重開可能要有網絡 | 加 manifest 同 service worker |
-| GB-8 | [#5](https://github.com/Nihil-Cyber/gmae-box/issues/5) | 低 | 科學／邏輯遊戲仲未有 | 願景未完成 | 見 [ROADMAP.md](./ROADMAP.md) |
+| GB-8 | [#6](https://github.com/Nihil-Cyber/gmae-box/issues/6) [#7](https://github.com/Nihil-Cyber/gmae-box/issues/7) [#8](https://github.com/Nihil-Cyber/gmae-box/issues/8) [#9](https://github.com/Nihil-Cyber/gmae-box/issues/9) | 低 | 閱讀理解、規律分類、觀察比較、日常科學仲未有 | 願景未完成 | 由原 #5 拆出 |
 
 ## 已修復
 
@@ -25,6 +21,9 @@
 | GB-F5 | 0.1.0 | Vite 預設 README／標題同遊戲無關 | 換成 Gmae Box 文件同品牌 |
 | GB-F6 | 0.1.0 | 產品改名後舊進度 key 會失效 | 讀取時兼容 `wesley-math-progress-v1`，並寫入新 key |
 | GB-F7 | Unreleased | 喺 GitHub 撳 HTML 唔會行起遊戲 | 用 GitHub Pages 發布編譯後嘅 Web App：https://nihil-cyber.github.io/gmae-box/ |
+| GB-F8 | Unreleased | 數獨提示只填空格，填錯就完成唔到；連撳可能只填一格 | 提示先修正錯誤格，再填空格；連撳用 functional state update |
+| GB-F9 | Unreleased | 玩家名稱寫死 Wesley | 設定頁可改名，預設 小朋友，存 localStorage |
+| GB-F10 | Unreleased | 未有錯題本 | 答錯會入清單，主頁「再練一次」，答啱就移走 |
 
 ## 點樣回報新問題
 

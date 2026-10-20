@@ -111,10 +111,25 @@ export function isComplete(grid: Grid, solution: Grid): boolean {
   return true
 }
 
-export function findHint(grid: Grid, solution: Grid): { r: number; c: number; n: number } | null {
+export type SudokuHint = {
+  r: number
+  c: number
+  n: number
+  kind: 'wrong' | 'empty'
+}
+
+export function findHint(grid: Grid, solution: Grid): SudokuHint | null {
   for (let r = 0; r < 4; r += 1) {
     for (let c = 0; c < 4; c += 1) {
-      if (grid[r]![c] === 0) return { r, c, n: solution[r]![c]! }
+      const n = grid[r]![c]!
+      if (n !== 0 && n !== solution[r]![c]) {
+        return { r, c, n: solution[r]![c]!, kind: 'wrong' }
+      }
+    }
+  }
+  for (let r = 0; r < 4; r += 1) {
+    for (let c = 0; c < 4; c += 1) {
+      if (grid[r]![c] === 0) return { r, c, n: solution[r]![c]!, kind: 'empty' }
     }
   }
   return null

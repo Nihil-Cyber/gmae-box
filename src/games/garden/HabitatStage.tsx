@@ -42,6 +42,7 @@ type Props = {
   onMoveDecor: (id: string, spot: GardenSpot) => void
   onHeartEnd: (id: number) => void
   onLeaveEnd: (id: string) => void
+  playerName: string
 }
 
 const DRAG_PX = 12
@@ -66,6 +67,7 @@ export function HabitatStage({
   onMoveDecor,
   onHeartEnd,
   onLeaveEnd,
+  playerName,
 }: Props) {
   const sceneRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<DragState | null>(null)
@@ -284,7 +286,7 @@ export function HabitatStage({
       </div>
       <div className="g-side-bits" aria-hidden>
         <IconSprite kind="mascot" size={40} />
-        <span>Wesley 嘅家</span>
+        <span>{playerName} 嘅家</span>
         <IconSprite kind="icon-star" size={32} />
       </div>
     </div>

@@ -22,7 +22,9 @@
 | GitHub 新專案 | 完成 | https://github.com/Nihil-Cyber/gmae-box |
 | 線上部署（GitHub Pages 等） | 完成 | https://nihil-cyber.github.io/gmae-box/ |
 | 線上部署（Cloudflare Workers） | 完成 | https://gmae-box.nihilwu.workers.dev |
-| 自訂玩家名稱 | 未開始 | 而家固定問候 Wesley |
+| 自訂玩家名稱 | 完成 | 設定頁可改；預設 小朋友；問候、鼓勵、奧數、家園用呢個名 |
+| 錯題本 | 完成 | 答錯入清單；主頁「再練一次」；複習答啱就移走 |
+| 數獨提示改錯格 | 完成 | 四宮同智能數獨提示都先修正填錯格 |
 
 ## 技術摘要
 

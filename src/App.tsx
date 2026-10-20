@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Difficulty, GameId, QuizGameId, Screen, Stats } from './types'
+import type { Difficulty, GameId, Question, QuizGameId, Screen, Stats } from './types'
 import { Home } from './components/Home'
 import { SkillSettings } from './components/SkillSettings'
 import { QuizGame } from './games/QuizGame'
@@ -11,6 +11,8 @@ import { makeMulDiv } from './lib/mulDiv'
 import { makeOlympiad } from './lib/olympiad'
 import { makeReadChar, makeVocab } from './lib/words'
 import { makeShapes } from './lib/shapes'
+import { addMissed, removeMissed } from './lib/missed'
+import { sanitizePlayerName } from './lib/playerName'
 import { canEase, nextSkill, shouldPromote, stepSkill } from './lib/skill'
 import { normalizeGarden, tickGarden } from './lib/garden'
 import { loadStats, saveStats } from './lib/storage'
@@ -155,6 +157,21 @@ export default function App() {
     }))
   }
 
+  function renamePlayer(name: string) {
+    commit((prev) => ({ ...prev, playerName: sanitizePlayerName(name) }))
+  }
+
+  function recordMissed(game: QuizGameId, question: Question) {
+    commit((prev) => ({
+      ...prev,
+      missed: addMissed(prev.missed, { game, skill: prev[game].skill, question }),
+    }))
+  }
+
+  function clearMissed(id: string) {
+    commit((prev) => ({ ...prev, missed: removeMissed(prev.missed, id) }))
+  }
+
   function openGarden() {
     unlockAudio()
     commit((prev) => ({ ...prev, garden: tickGarden(prev.garden) }))
@@ -172,6 +189,7 @@ export default function App() {
           }}
           onGarden={openGarden}
           onSkill={() => setScreen('skill')}
+          onReview={() => setScreen('review')}
           onToggleMute={() => commit((prev) => ({ ...prev, muted: !prev.muted }))}
         />
       )}
@@ -186,6 +204,8 @@ export default function App() {
             vocab: stats.vocab.skill,
             shapes: stats.shapes.skill,
           }}
+          playerName={stats.playerName}
+          onName={renamePlayer}
           onStep={changeSkill}
           onClose={() => setScreen('home')}
         />
@@ -200,9 +220,11 @@ export default function App() {
           skill={stats.addsub.skill}
           muted={stats.muted}
           canEase={canEase('addsub', stats.addsub.skill)}
+          playerName={stats.playerName}
           makeQuestion={makeAddSub}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('addsub', -1)}
+          onMissed={(question) => recordMissed('addsub', question)}
           onFirstTryCorrect={() => firstTryCorrect('addsub')}
           onFinish={(score, info) => finishRound('addsub', score, info)}
         />
@@ -217,9 +239,11 @@ export default function App() {
           skill={stats.muldiv.skill}
           muted={stats.muted}
           canEase={canEase('muldiv', stats.muldiv.skill)}
+          playerName={stats.playerName}
           makeQuestion={makeMulDiv}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('muldiv', -1)}
+          onMissed={(question) => recordMissed('muldiv', question)}
           onFirstTryCorrect={() => firstTryCorrect('muldiv')}
           onFinish={(score, info) => finishRound('muldiv', score, info)}
         />
@@ -234,9 +258,11 @@ export default function App() {
           skill={stats.olympiad.skill}
           muted={stats.muted}
           canEase={canEase('olympiad', stats.olympiad.skill)}
-          makeQuestion={makeOlympiad}
+          playerName={stats.playerName}
+          makeQuestion={(difficulty) => makeOlympiad(difficulty, stats.playerName)}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('olympiad', -1)}
+          onMissed={(question) => recordMissed('olympiad', question)}
           onFirstTryCorrect={() => firstTryCorrect('olympiad')}
           onFinish={(score, info) => finishRound('olympiad', score, info)}
         />
@@ -251,9 +277,11 @@ export default function App() {
           skill={stats.readchar.skill}
           muted={stats.muted}
           canEase={canEase('readchar', stats.readchar.skill)}
+          playerName={stats.playerName}
           makeQuestion={makeReadChar}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('readchar', -1)}
+          onMissed={(question) => recordMissed('readchar', question)}
           onFirstTryCorrect={() => firstTryCorrect('readchar')}
           onFinish={(score, info) => finishRound('readchar', score, info)}
         />
@@ -268,9 +296,11 @@ export default function App() {
           skill={stats.vocab.skill}
           muted={stats.muted}
           canEase={canEase('vocab', stats.vocab.skill)}
+          playerName={stats.playerName}
           makeQuestion={makeVocab}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('vocab', -1)}
+          onMissed={(question) => recordMissed('vocab', question)}
           onFirstTryCorrect={() => firstTryCorrect('vocab')}
           onFinish={(score, info) => finishRound('vocab', score, info)}
         />
@@ -285,9 +315,11 @@ export default function App() {
           skill={stats.shapes.skill}
           muted={stats.muted}
           canEase={canEase('shapes', stats.shapes.skill)}
+          playerName={stats.playerName}
           makeQuestion={makeShapes}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('shapes', -1)}
+          onMissed={(question) => recordMissed('shapes', question)}
           onFirstTryCorrect={() => firstTryCorrect('shapes')}
           onFinish={(score, info) => finishRound('shapes', score, info)}
         />
@@ -296,6 +328,7 @@ export default function App() {
       {screen === 'sudoku' && (
         <SudokuGame
           muted={stats.muted}
+          playerName={stats.playerName}
           onBack={() => setScreen('home')}
           onWin={winSudoku}
         />
@@ -304,11 +337,32 @@ export default function App() {
       {screen === 'smartSudoku' && (
         <SmartSudokuGame
           muted={stats.muted}
+          playerName={stats.playerName}
           progress={stats.smartSudoku}
           onBack={() => setScreen('home')}
           onToggleMute={() => commit((prev) => ({ ...prev, muted: !prev.muted }))}
           onWin={winSmartSudoku}
           onHintUsed={recordSmartHint}
+        />
+      )}
+
+      {screen === 'review' && (
+        <QuizGame
+          gameId={stats.missed[0]?.game ?? 'addsub'}
+          title="再練一次"
+          tone="sky"
+          hints={ADD_HINTS}
+          skill={stats.missed[0]?.skill ?? 'easy'}
+          muted={stats.muted}
+          canEase={false}
+          playerName={stats.playerName}
+          makeQuestion={() => stats.missed[0]?.question ?? makeAddSub('easy')}
+          reviewQueue={stats.missed}
+          onBack={() => setScreen('home')}
+          onEase={() => undefined}
+          onReviewCorrect={clearMissed}
+          onFirstTryCorrect={() => commit((prev) => ({ ...prev, stars: prev.stars + 1 }))}
+          onFinish={() => undefined}
         />
       )}
 

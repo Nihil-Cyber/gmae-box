@@ -1,6 +1,8 @@
 import type { QuizGameId, QuizStat, Stats } from '../types'
 import { emptyGarden, emptyQuiz, emptySmartSudoku } from '../types'
 import { tickGarden } from './garden'
+import { parseMissed } from './missed'
+import { DEFAULT_PLAYER_NAME, sanitizePlayerName } from './playerName'
 import { clampSkill, isSkill } from './skill'
 
 const KEY = 'gmae-box-progress-v1'
@@ -9,6 +11,7 @@ const LEGACY_KEY = 'wesley-math-progress-v1'
 export const emptyStats = (): Stats => ({
   stars: 0,
   muted: false,
+  playerName: DEFAULT_PLAYER_NAME,
   addsub: emptyQuiz(),
   muldiv: emptyQuiz(),
   olympiad: emptyQuiz(),
@@ -18,6 +21,7 @@ export const emptyStats = (): Stats => ({
   sudoku: { wins: 0 },
   smartSudoku: emptySmartSudoku(),
   garden: emptyGarden(),
+  missed: [],
 })
 
 function mergeQuiz(game: QuizGameId, base: QuizStat, extra?: Partial<QuizStat>): QuizStat {
@@ -35,6 +39,7 @@ export function loadStats(): Stats {
     const next: Stats = {
       ...base,
       ...parsed,
+      playerName: sanitizePlayerName(parsed.playerName),
       addsub: mergeQuiz('addsub', base.addsub, parsed.addsub),
       muldiv: mergeQuiz('muldiv', base.muldiv, parsed.muldiv),
       olympiad: mergeQuiz('olympiad', base.olympiad, parsed.olympiad),
@@ -44,6 +49,7 @@ export function loadStats(): Stats {
       sudoku: { ...base.sudoku, ...parsed.sudoku },
       smartSudoku: { ...base.smartSudoku, ...parsed.smartSudoku },
       garden: tickGarden({ ...base.garden, ...parsed.garden }),
+      missed: parseMissed(parsed.missed),
     }
     localStorage.setItem(KEY, JSON.stringify(next))
     return next

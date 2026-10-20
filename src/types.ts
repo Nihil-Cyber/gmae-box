@@ -8,7 +8,7 @@ export type QuizGameId =
   | 'vocab'
   | 'shapes'
 export type GameId = QuizGameId | 'sudoku' | 'smartSudoku'
-export type Screen = 'home' | GameId | 'garden' | 'skill'
+export type Screen = 'home' | GameId | 'garden' | 'skill' | 'review'
 export type Tone = 'mint' | 'coral' | 'grape' | 'sky' | 'rose' | 'amber' | 'peach' | 'teal'
 
 export type ShapeKind =
@@ -80,9 +80,17 @@ export type GardenState = {
   lastTick: number
 }
 
+export type MissedQuestion = {
+  id: string
+  game: QuizGameId
+  skill: Difficulty
+  question: Question
+}
+
 export type Stats = {
   stars: number
   muted: boolean
+  playerName: string
   addsub: QuizStat
   muldiv: QuizStat
   olympiad: QuizStat
@@ -92,6 +100,7 @@ export type Stats = {
   sudoku: { wins: number }
   smartSudoku: SmartSudokuProgress
   garden: GardenState
+  missed: MissedQuestion[]
 }
 
 export type SmartSudokuProgress = {

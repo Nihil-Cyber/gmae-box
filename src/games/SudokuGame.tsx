@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { BasicDifficulty } from '../types'
 import { DIFFICULTY_LABEL } from '../types'
 import {
@@ -41,11 +41,12 @@ function starBonus(difficulty: BasicDifficulty): number {
 
 type Props = {
   muted: boolean
+  playerName: string
   onBack: () => void
   onWin: (bonus: number) => void
 }
 
-export function SudokuGame({ muted, onBack, onWin }: Props) {
+export function SudokuGame({ muted, playerName, onBack, onWin }: Props) {
   const [phase, setPhase] = useState<'setup' | 'play' | 'win'>('setup')
   const [difficulty, setDifficulty] = useState<BasicDifficulty>('easy')
   const [solution, setSolution] = useState<Grid>(blankGrid)
@@ -55,6 +56,8 @@ export function SudokuGame({ muted, onBack, onWin }: Props) {
   )
   const [selected, setSelected] = useState<[number, number] | null>(null)
   const [message, setMessage] = useState('')
+  const gridRef = useRef(grid)
+  gridRef.current = grid
 
   const givenCount = useMemo(
     () => given.flat().filter(Boolean).length,
@@ -108,13 +111,15 @@ export function SudokuGame({ muted, onBack, onWin }: Props) {
   }
 
   function hint() {
-    const spot = findHint(grid, solution)
+    const current = gridRef.current
+    const spot = findHint(current, solution)
     if (!spot) return
-    const next = grid.map((row) => [...row])
+    const next = current.map((row) => [...row])
     next[spot.r]![spot.c] = spot.n
+    gridRef.current = next
     setGrid(next)
     setSelected([spot.r, spot.c])
-    setMessage('提示：幫你填咗一格')
+    setMessage(spot.kind === 'wrong' ? '提示：幫你改咗填錯嗰格' : '提示：幫你填咗一格')
     beep('ok')
     if (isComplete(next, solution)) finishWin()
   }
@@ -227,7 +232,7 @@ export function SudokuGame({ muted, onBack, onWin }: Props) {
 
           {phase === 'win' && (
             <div className="result" style={{ marginTop: 18, width: '100%' }}>
-              <h2>完成喇！好叻啊 Wesley！</h2>
+              <h2>完成喇！好叻啊 {playerName}！</h2>
               <p className="big">
                 <StarMark size={28} /> +{difficulty === 'hard' ? 5 : difficulty === 'medium' ? 4 : 3}
               </p>

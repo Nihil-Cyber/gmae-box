@@ -21,6 +21,7 @@ import {
   puzzleIsWellFormed,
   solveSudoku,
   type Board,
+  type Digit,
 } from './index'
 import { CLUE_RANGE } from './generator'
 
@@ -116,9 +117,39 @@ describe('hint', () => {
     const { puzzle } = generatePuzzle('easy')
     const hint = getHint(puzzle)
     expect(hint).not.toBeNull()
+    expect(hint!.kind).toBe('empty')
     expect(puzzle[hint!.row]![hint!.col]).toBe(0)
     expect(hint!.candidates).toContain(hint!.value)
     expect(isValidMove(puzzle, hint!.row, hint!.col, hint!.value)).toBe(true)
+  })
+
+  it('corrects a filled wrong cell before pointing at empties', () => {
+    const { puzzle, solution } = generatePuzzle('easy')
+    let row = -1
+    let col = -1
+    let wrong: Digit = 1
+    outer: for (let r = 0; r < SIZE; r += 1) {
+      for (let c = 0; c < SIZE; c += 1) {
+        if (puzzle[r]![c] !== 0) continue
+        const target = solution[r]![c] as Digit
+        const alt = DIGITS.find((n) => n !== target && isValidMove(puzzle, r, c, n))
+        if (!alt) continue
+        row = r
+        col = c
+        wrong = alt
+        break outer
+      }
+    }
+    expect(row).toBeGreaterThanOrEqual(0)
+    const filled = setCell(puzzle, row, col, wrong)
+    const hint = getHint(filled, solution)
+    expect(hint).toEqual({
+      row,
+      col,
+      value: solution[row]![col],
+      candidates: [solution[row]![col]],
+      kind: 'wrong',
+    })
   })
 })
 

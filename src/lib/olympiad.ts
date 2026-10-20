@@ -1,5 +1,6 @@
 import type { Difficulty, Question } from '../types'
 import { pick, randInt, shuffle } from './random'
+import { DEFAULT_PLAYER_NAME, sanitizePlayerName } from './playerName'
 import { contentLevel } from './skill'
 
 function sequenceAdd(difficulty: Difficulty): Question {
@@ -94,19 +95,19 @@ function placeValue(): Question {
   }
 }
 
-function wordAddSub(difficulty: Difficulty): Question {
+function wordAddSub(difficulty: Difficulty, name: string): Question {
   const a = randInt(difficulty === 'easy' ? 12 : 20, difficulty === 'hard' ? 86 : 48)
   const b = randInt(6, difficulty === 'easy' ? 18 : 36)
   if (Math.random() < 0.5) {
     return {
-      prompt: `Wesley 有 ${a} 粒貼紙，再得到 ${b} 粒。而家有幾多粒？`,
+      prompt: `${name} 有 ${a} 粒貼紙，再得到 ${b} 粒。而家有幾多粒？`,
       answer: a + b,
       input: 'number',
     }
   }
   const have = a + b
   return {
-    prompt: `Wesley 有 ${have} 枝顏色筆，借咗 ${b} 枝俾同學。仲餘幾多枝？`,
+    prompt: `${name} 有 ${have} 枝顏色筆，借咗 ${b} 枝俾同學。仲餘幾多枝？`,
     answer: a,
     input: 'number',
   }
@@ -129,22 +130,22 @@ function wordMulDiv(difficulty: Difficulty): Question {
   }
 }
 
-function queue(): Question {
+function queue(name: string): Question {
   const front = randInt(2, 8)
   const back = randInt(2, 8)
   return {
-    prompt: `排隊嘅時候，Wesley 前面有 ${front} 個人，後面有 ${back} 個人。連佢自己，一共有幾多人？`,
+    prompt: `排隊嘅時候，${name} 前面有 ${front} 個人，後面有 ${back} 個人。連佢自己，一共有幾多人？`,
     answer: front + back + 1,
     input: 'number',
   }
 }
 
-function twoStep(): Question {
+function twoStep(name: string): Question {
   const start = randInt(18, 40)
   const spent = randInt(5, 12)
   const got = randInt(8, 20)
   return {
-    prompt: `Wesley 有 ${start} 元，買咗 ${spent} 元零食，媽媽再俾 ${got} 元佢。而家有幾多錢？`,
+    prompt: `${name} 有 ${start} 元，買咗 ${spent} 元零食，媽媽再俾 ${got} 元佢。而家有幾多錢？`,
     answer: start - spent + got,
     input: 'number',
   }
@@ -273,37 +274,40 @@ function choiceProduct(difficulty: Difficulty): Question {
 
 type Maker = (difficulty: Difficulty) => Question
 
-const easyMakers: Maker[] = [
-  sequenceAdd,
-  missingOp,
-  placeValue,
-  wordAddSub,
-  countStars,
-  compare,
-]
-const mediumMakers: Maker[] = [
-  sequenceAdd,
-  sequenceMul,
-  missingOp,
-  wordMulDiv,
-  queue,
-  compare,
-  choiceProduct,
-  placeValue,
-]
-const hardMakers: Maker[] = [
-  sequenceGrow,
-  chickenRabbit,
-  twoStep,
-  cleverAdd,
-  digitPuzzle,
-  compare,
-  sumToN,
-  wordMulDiv,
-  missingOp,
-]
-
-export function makeOlympiad(difficulty: Difficulty): Question {
+export function makeOlympiad(
+  difficulty: Difficulty,
+  playerName = DEFAULT_PLAYER_NAME,
+): Question {
+  const name = sanitizePlayerName(playerName)
+  const easyMakers: Maker[] = [
+    sequenceAdd,
+    missingOp,
+    placeValue,
+    (level) => wordAddSub(level, name),
+    countStars,
+    compare,
+  ]
+  const mediumMakers: Maker[] = [
+    sequenceAdd,
+    sequenceMul,
+    missingOp,
+    wordMulDiv,
+    () => queue(name),
+    compare,
+    choiceProduct,
+    placeValue,
+  ]
+  const hardMakers: Maker[] = [
+    sequenceGrow,
+    chickenRabbit,
+    () => twoStep(name),
+    cleverAdd,
+    digitPuzzle,
+    compare,
+    sumToN,
+    wordMulDiv,
+    missingOp,
+  ]
   const level = contentLevel(difficulty)
   const makers =
     level === 'easy' ? easyMakers : level === 'hard' ? hardMakers : mediumMakers

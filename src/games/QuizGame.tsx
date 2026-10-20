@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { Difficulty, Question, QuizGameId, Tone } from '../types'
+import type { Difficulty, MissedQuestion, Question, QuizGameId, Tone } from '../types'
 import { DIFFICULTY_LABEL } from '../types'
 import { playCorrect, playTap, playWin, playWrong, unlockAudio } from '../lib/audio'
 import { nextSkill } from '../lib/skill'
@@ -20,17 +20,21 @@ type Props = {
   skill: Difficulty
   muted: boolean
   canEase: boolean
+  playerName: string
   makeQuestion: (difficulty: Difficulty) => Question
+  reviewQueue?: MissedQuestion[]
   onBack: () => void
   onEase: () => void
+  onMissed?: (question: Question) => void
+  onReviewCorrect?: (id: string) => void
   onFirstTryCorrect: () => void
   onFinish: (firstTry: number, info: { eased: boolean }) => void
 }
 
-function praise(score: number): string {
-  if (score === TOTAL) return '太厲害啦 Wesley！滿分！'
-  if (score >= 8) return '好叻啊！幾乎全中！'
-  if (score >= 5) return '唔錯呀，繼續加油！'
+function praise(score: number, total: number, name: string): string {
+  if (total > 0 && score === total) return `太厲害啦 ${name}！滿分！`
+  if (score >= Math.ceil(total * 0.8)) return '好叻啊！幾乎全中！'
+  if (score >= Math.ceil(total * 0.5)) return '唔錯呀，繼續加油！'
   return '慢慢嚟，多練習就會進步！'
 }
 
@@ -42,15 +46,23 @@ export function QuizGame({
   skill,
   muted,
   canEase,
+  playerName,
   makeQuestion,
+  reviewQueue,
   onBack,
   onEase,
+  onMissed,
+  onReviewCorrect,
   onFirstTryCorrect,
   onFinish,
 }: Props) {
+  const reviewing = reviewQueue !== undefined
   const [phase, setPhase] = useState<'setup' | 'play' | 'result'>('setup')
   const [index, setIndex] = useState(0)
-  const [question, setQuestion] = useState<Question>(() => makeQuestion(skill))
+  const [roundQueue, setRoundQueue] = useState<MissedQuestion[]>(reviewQueue ?? [])
+  const [question, setQuestion] = useState<Question>(() =>
+    reviewQueue?.[0]?.question ?? makeQuestion(skill),
+  )
   const [input, setInput] = useState('')
   const [tries, setTries] = useState(0)
   const [firstTry, setFirstTry] = useState(0)
@@ -59,6 +71,7 @@ export function QuizGame({
   const [celebrate, setCelebrate] = useState(false)
   const [eased, setEased] = useState(false)
   const [roundSkill, setRoundSkill] = useState(skill)
+  const roundSize = reviewing ? roundQueue.length : TOTAL
 
   function beep(kind: 'tap' | 'ok' | 'bad' | 'win') {
     if (muted) return
@@ -77,31 +90,44 @@ export function QuizGame({
     setShake(false)
   }
 
+  function questionAt(queue: MissedQuestion[], i: number): Question {
+    if (reviewing) return queue[i]!.question
+    return makeQuestion(skill)
+  }
+
   useEffect(() => {
-    if (phase !== 'play') return
+    if (phase !== 'play' || reviewing) return
     resetItem(makeQuestion(skill))
     setRoundSkill(skill)
   }, [skill])
 
   function nextQuestion(nextIndex: number, nextFirstTry: number) {
-    if (nextIndex >= TOTAL) {
+    if (nextIndex >= roundSize) {
       setFirstTry(nextFirstTry)
       setPhase('result')
       setCelebrate(true)
       beep('win')
-      onFinish(nextFirstTry, { eased })
+      onFinish(nextFirstTry, { eased: reviewing ? true : eased })
       return
     }
     setIndex(nextIndex)
-    resetItem(makeQuestion(skill))
+    const item = reviewing ? roundQueue[nextIndex] : null
+    setRoundSkill(item?.skill ?? skill)
+    resetItem(questionAt(roundQueue, nextIndex))
   }
 
   function start() {
+    const queue = reviewQueue ?? []
+    if (reviewing && queue.length === 0) {
+      onBack()
+      return
+    }
     beep('tap')
+    setRoundQueue(queue)
     setIndex(0)
-    setRoundSkill(skill)
+    setRoundSkill(queue[0]?.skill ?? skill)
     setEased(false)
-    resetItem(makeQuestion(skill))
+    resetItem(questionAt(queue, 0))
     setFirstTry(0)
     setPhase('play')
     setCelebrate(false)
@@ -117,6 +143,7 @@ export function QuizGame({
       setFeedback('ok')
       beep('ok')
       if (gained) onFirstTryCorrect()
+      if (reviewing) onReviewCorrect?.(roundQueue[index]!.id)
       window.setTimeout(() => nextQuestion(index + 1, nextFirstTry), 750)
       return
     }
@@ -126,6 +153,8 @@ export function QuizGame({
     setShake(true)
     beep('bad')
     window.setTimeout(() => setShake(false), 400)
+
+    if (!reviewing && nextTries === 1) onMissed?.(question)
 
     if (nextTries >= 3) {
       setFeedback('reveal')
@@ -159,7 +188,7 @@ export function QuizGame({
     return () => window.removeEventListener('keydown', onKey)
   }, [phase, question.input, question.column])
 
-  const promoted = phase === 'result' && !eased ? nextSkill(gameId, roundSkill) : null
+  const promoted = phase === 'result' && !reviewing && !eased ? nextSkill(gameId, roundSkill) : null
   const willPromote = Boolean(promoted && firstTry >= 8)
 
   return (
@@ -181,10 +210,14 @@ export function QuizGame({
       {phase === 'setup' && (
         <>
           <p className="prompt">
-            而家係{DIFFICULTY_LABEL[skill]}：{hints[skill]}
+            {reviewing
+              ? reviewQueue!.length
+                ? `有 ${reviewQueue!.length} 題之前答錯過，答啱就會移出清單。`
+                : '而家冇錯題喇，返主頁繼續練習啦。'
+              : `而家係${DIFFICULTY_LABEL[skill]}：${hints[skill]}`}
           </p>
-          <p className="rules">答啱夠多分就會自動升一級。太難可以調返容易啲。</p>
-          {canEase && (
+          {!reviewing && <p className="rules">答啱夠多分就會自動升一級。太難可以調返容易啲。</p>}
+          {canEase && !reviewing && (
             <button
               type="button"
               className="ghost"
@@ -197,7 +230,7 @@ export function QuizGame({
             </button>
           )}
           <button type="button" className="primary" onClick={start}>
-            開始遊戲
+            {reviewing && !reviewQueue?.length ? '返主頁' : '開始遊戲'}
           </button>
         </>
       )}
@@ -207,13 +240,13 @@ export function QuizGame({
           <div className="progress-track">
             <div
               className={`progress-fill ${tone}`}
-              style={{ width: `${((index + 1) / TOTAL) * 100}%` }}
+              style={{ width: `${((index + 1) / Math.max(1, roundSize)) * 100}%` }}
             />
           </div>
           <p className="rules">
-            {DIFFICULTY_LABEL[skill]} · 第 {index + 1} / {TOTAL} 題
+            {DIFFICULTY_LABEL[roundSkill]} · 第 {index + 1} / {roundSize} 題
           </p>
-          {canEase && (
+          {canEase && !reviewing && (
             <button
               type="button"
               className="ease-btn"
@@ -365,11 +398,13 @@ export function QuizGame({
 
       {phase === 'result' && (
         <div className="result">
-          <h2>{praise(firstTry)}</h2>
+          <h2>{praise(firstTry, roundSize, playerName)}</h2>
           <p className="big">
             <StarMark size={28} /> {firstTry}
           </p>
-          <p>10 題入面，有 {firstTry} 題第一次就答啱。</p>
+          <p>
+            {roundSize} 題入面，有 {firstTry} 題第一次就答啱。
+          </p>
           {willPromote && promoted && (
             <p className="skill-up">升咗一級！下次係「{DIFFICULTY_LABEL[promoted]}」。</p>
           )}

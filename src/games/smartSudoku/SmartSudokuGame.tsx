@@ -40,6 +40,7 @@ function keyOf(row: number, col: number): string {
 type Fx = 'shake' | 'bounce' | 'wave'
 type Props = {
   muted: boolean
+  playerName: string
   progress: SmartSudokuProgress
   onBack: () => void
   onToggleMute: () => void
@@ -49,6 +50,7 @@ type Props = {
 
 export function SmartSudokuGame({
   muted,
+  playerName,
   progress,
   onBack,
   onToggleMute,
@@ -59,6 +61,7 @@ export function SmartSudokuGame({
   const [phase, setPhase] = useState<'setup' | 'play' | 'win'>('setup')
   const [difficulty, setDifficulty] = useState<BasicDifficulty>('easy')
   const [start, setStart] = useState<Board>(() => emptyBoard())
+  const [solution, setSolution] = useState<Board>(() => emptyBoard())
   const [board, setBoard] = useState<Board>(() => emptyBoard())
   const [given, setGiven] = useState<boolean[][]>(() => givenFrom(emptyBoard()))
   const [history, setHistory] = useState<Board[]>([])
@@ -109,6 +112,7 @@ export function SmartSudokuGame({
     const puzzle = generated.puzzle
     setDifficulty(nextDifficulty)
     setStart(puzzle)
+    setSolution(generated.solution)
     setBoard(cloneBoard(puzzle))
     setGiven(givenFrom(puzzle))
     setHistory([])
@@ -200,27 +204,53 @@ export function SmartSudokuGame({
     startedAt.current = Date.now()
   }
 
+  function applyHintFill(row: number, col: number, digit: Digit) {
+    if (phase !== 'play' || given[row]![col]) return
+    let completed = false
+    setBoard((current) => {
+      const next = cloneBoard(current)
+      next[row]![col] = digit
+      setHistory((prev) => [...prev, cloneBoard(current)])
+      completed = checkCompletion(next)
+      return next
+    })
+    setSelected([row, col])
+    setPaint(null)
+    setHintCell(null)
+    setHintStage(0)
+    flash(row, col, 'bounce', 480)
+    beep('pop')
+    if (completed) finish()
+  }
+
   function hint() {
     if (phase !== 'play') return
-    const found = getHint(board)
+    const found = getHint(board, solution)
     if (!found) {
       setNote('試吓撳復原，再慢慢諗。')
       beep('tap')
+      return
+    }
+    setSelected([found.row, found.col])
+    setPaint(null)
+    onHintUsed()
+    if (found.kind === 'wrong') {
+      setHintCell([found.row, found.col])
+      setHintStage(0)
+      setNote('提示：幫你改咗填錯嗰格')
+      applyHintFill(found.row, found.col, found.value)
       return
     }
     const same = hintCell?.[0] === found.row && hintCell?.[1] === found.col
     const stage = same ? Math.min(3, hintStage + 1) : 1
     setHintCell([found.row, found.col])
     setHintStage(stage)
-    setSelected([found.row, found.col])
-    setPaint(null)
-    onHintUsed()
     beep('tap')
     if (stage === 1) setNote('睇高亮嘅行、列同宮格，揀最容易嗰格。')
     if (stage === 2) setNote('淺色嗰啲數字而家較難放呢格。')
     if (stage === 3) {
       setNote('')
-      tryPlace(found.row, found.col, found.value)
+      applyHintFill(found.row, found.col, found.value)
     }
   }
 
@@ -311,7 +341,7 @@ export function SmartSudokuGame({
           {phase === 'win' && (
             <div className="ss-win">
               <h2>🎉 完成！</h2>
-              <p>好叻啊 Wesley！</p>
+              <p>好叻啊 {playerName}！</p>
               <div className="actions">
                 <button type="button" className="ghost" onClick={() => deal(difficulty)}>
                   再玩一題

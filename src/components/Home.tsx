@@ -77,10 +77,11 @@ type Props = {
   onPlay: (id: GameId) => void
   onGarden: () => void
   onSkill: () => void
+  onReview: () => void
   onToggleMute: () => void
 }
 
-export function Home({ stats, onPlay, onGarden, onSkill, onToggleMute }: Props) {
+export function Home({ stats, onPlay, onGarden, onSkill, onReview, onToggleMute }: Props) {
   const petHint = stats.garden.placedPets.length > 0 || stats.garden.activePet
     ? '寵物喺度等你摸一摸'
     : '用星星領養寵物、換裝飾'
@@ -94,7 +95,7 @@ export function Home({ stats, onPlay, onGarden, onSkill, onToggleMute }: Props) 
         </div>
         <div className="topbar-tools">
           <button type="button" className="pill" onClick={onSkill}>
-            難度
+            設定
           </button>
           <button
             type="button"
@@ -112,7 +113,7 @@ export function Home({ stats, onPlay, onGarden, onSkill, onToggleMute }: Props) 
         <div>
           <h1>Gmae Box</h1>
           <p className="tagline">有意義嘅教育遊戲盒</p>
-          <p>Wesley，練習賺星星，返家園佈置同養寵物啦！</p>
+          <p>{stats.playerName}，練習賺星星，返家園佈置同養寵物啦！</p>
         </div>
       </div>
 
@@ -126,6 +127,19 @@ export function Home({ stats, onPlay, onGarden, onSkill, onToggleMute }: Props) 
         </div>
           <div className="meta">商店 · 寵物 · 裝飾 · 升級</div>
       </button>
+
+      {stats.missed.length > 0 && (
+        <button type="button" className="game-card sky wide" onClick={onReview}>
+          <div>
+            <div className="card-icon">
+              <IconSprite kind="home-olympiad" size={64} />
+            </div>
+            <h2>再練一次</h2>
+            <p>複習答錯過嘅題，答啱就移出清單</p>
+          </div>
+          <div className="meta">{stats.missed.length} 題</div>
+        </button>
+      )}
 
       <div className="game-grid">
         {GAMES.map((game) => {

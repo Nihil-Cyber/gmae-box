@@ -353,6 +353,7 @@ export function Garden({ stats, onBack, onChange }: Props) {
             onMoveDecor={moveDecor}
             onHeartEnd={(id) => setHearts((prev) => prev.filter((h) => h.id !== id))}
             onLeaveEnd={finishLeave}
+            playerName={stats.playerName}
           />
           {(placed.length > 0 || garden.placedDecor.length > 0) && (
             <p className="g-hint">拖寵物同裝飾可以搬位；撳寵物係摸一摸，撳裝飾就收起。</p>
