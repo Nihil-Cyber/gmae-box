@@ -10,6 +10,7 @@ export const QUIZ_TITLES: Record<QuizGameId, string> = {
   olympiad: '奧數挑戰',
   readchar: '認一認字',
   vocab: '單字配對',
+  english: '英文認字',
   shapes: '圖形一樣',
 }
 

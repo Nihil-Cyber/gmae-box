@@ -4,7 +4,7 @@ import { IconSprite, StarMark, type IconKind } from './IconSprite'
 import { Mascot } from './Mascot'
 
 function isQuiz(id: GameId): id is QuizGameId {
-  return id !== 'sudoku' && id !== 'smartSudoku'
+  return id !== 'sudoku' && id !== 'smartSudoku' && id !== 'tents'
 }
 
 const GAMES: {
@@ -12,19 +12,19 @@ const GAMES: {
   title: string
   desc: string
   icon: IconKind
-  tone: 'mint' | 'coral' | 'grape' | 'sky' | 'rose' | 'amber' | 'teal' | 'indigo'
+    tone: 'mint' | 'coral' | 'grape' | 'sky' | 'rose' | 'amber' | 'teal' | 'indigo' | 'grass'
 }[] = [
   {
     id: 'addsub',
     title: '加加減減',
-    desc: '單數到雙位加減',
+    desc: '單數到雙位直式加減',
     icon: 'home-addsub',
     tone: 'mint',
   },
   {
     id: 'muldiv',
     title: '乘乘除除',
-    desc: '1 到 10 乘數表同除法',
+    desc: '乘數表、直式乘、長除法',
     icon: 'home-muldiv',
     tone: 'coral',
   },
@@ -50,6 +50,13 @@ const GAMES: {
     tone: 'indigo',
   },
   {
+    id: 'tents',
+    title: '樹同帳幕',
+    desc: '一棵樹配一個帳幕，行列格數要啱',
+    icon: 'home-tents',
+    tone: 'grass',
+  },
+  {
     id: 'shapes',
     title: '圖形一樣',
     desc: '睇兩個圖形，一樣定唔同',
@@ -69,6 +76,13 @@ const GAMES: {
     desc: '詞語、意思、填字',
     icon: 'home-vocab',
     tone: 'amber',
+  },
+  {
+    id: 'english',
+    title: '英文認字',
+    desc: '睇圖揀英文字、認意思、補字母',
+    icon: 'home-english',
+    tone: 'sky',
   },
 ]
 
@@ -148,7 +162,9 @@ export function Home({ stats, onPlay, onGarden, onSkill, onReview, onToggleMute 
               ? `完成 ${stats.sudoku.wins} 局`
               : game.id === 'smartSudoku'
                 ? `完成 ${stats.smartSudoku.completed} 局`
-                : `答啱 ${stats[game.id].firstTry} 題`
+                : game.id === 'tents'
+                  ? `完成 ${stats.tents.wins} 局`
+                  : `答啱 ${stats[game.id].firstTry} 題`
           return (
             <button
               key={game.id}

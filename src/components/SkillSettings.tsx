@@ -5,7 +5,7 @@ import { PLAYER_NAME_MAX, sanitizePlayerName } from '../lib/playerName'
 import { QUIZ_TITLES, canEase, maxSkill, nextSkill } from '../lib/skill'
 import { IconSprite } from './IconSprite'
 
-const GAMES: QuizGameId[] = ['addsub', 'muldiv', 'olympiad', 'readchar', 'vocab', 'shapes']
+const GAMES: QuizGameId[] = ['addsub', 'muldiv', 'olympiad', 'readchar', 'vocab', 'english', 'shapes']
 
 type Props = {
   skills: Record<QuizGameId, Difficulty>

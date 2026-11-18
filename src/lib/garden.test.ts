@@ -83,11 +83,9 @@ describe('garden upgrades', () => {
   })
 
   it('prices the next slot and yard upgrade past four pets', () => {
-    expect(nextSlotCost(1)).toBe(12)
-    expect(nextSlotCost(4)).toBe(40)
-    expect(nextSlotCost(5)).toBe(52)
-    expect(nextSlotCost(6)).toBe(64)
-    expect(nextSlotCost(MAX_PET_SLOTS - 1)).toEqual(expect.any(Number))
+    expect(nextSlotCost(2)).toBe(50)
+    expect(nextSlotCost(4)).toBe(50)
+    expect(nextSlotCost(MAX_PET_SLOTS - 1)).toBe(50)
     expect(nextSlotCost(MAX_PET_SLOTS)).toBeNull()
     expect(nextYardCost(0)).toBe(10)
     expect(nextYardCost(3)).toBeNull()

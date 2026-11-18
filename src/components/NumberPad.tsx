@@ -5,6 +5,9 @@ type Props = {
   disabled?: boolean
   maxLen?: number
   mode?: 'number' | 'digits'
+  /** Return true to keep this key from changing the answer. */
+  captureDigit?: (digit: string) => boolean
+  captureBackspace?: () => boolean
 }
 
 export function NumberPad({
@@ -14,9 +17,12 @@ export function NumberPad({
   disabled = false,
   maxLen = 4,
   mode = 'number',
+  captureDigit,
+  captureBackspace,
 }: Props) {
   function append(digit: string) {
     if (disabled) return
+    if (captureDigit?.(digit)) return
     if (mode === 'digits') {
       if (value.length < maxLen) onChange(value + digit)
       return
@@ -27,6 +33,7 @@ export function NumberPad({
 
   function backspace() {
     if (disabled) return
+    if (captureBackspace?.()) return
     onChange(value.slice(0, -1))
   }
 

@@ -3,6 +3,7 @@ import {
   MAX_PET_SLOTS,
   MAX_YARD_LEVEL,
   PETS,
+  SLOT_COST,
   nextSlotCost,
   nextYardCost,
   type ShopItem,
@@ -42,7 +43,7 @@ export function ShopPanel({
   onBuy,
   onUse,
 }: Props) {
-  const slotCost = nextSlotCost(petSlots) ?? nextSlotCost(MAX_PET_SLOTS - 1) ?? 52
+  const slotCost = nextSlotCost(petSlots) ?? SLOT_COST
   const yardCost = nextYardCost(yardLevel) ?? 28
   const upgrades: ShopItem[] = [
     {

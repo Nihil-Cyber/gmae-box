@@ -6,8 +6,9 @@ export type QuizGameId =
   | 'olympiad'
   | 'readchar'
   | 'vocab'
+  | 'english'
   | 'shapes'
-export type GameId = QuizGameId | 'sudoku' | 'smartSudoku'
+export type GameId = QuizGameId | 'sudoku' | 'smartSudoku' | 'tents'
 export type Screen = 'home' | GameId | 'garden' | 'skill' | 'review'
 export type Tone = 'mint' | 'coral' | 'grape' | 'sky' | 'rose' | 'amber' | 'peach' | 'teal'
 
@@ -33,7 +34,7 @@ export type ShapeFigure = {
   rotation: number
 }
 
-export type ColumnOp = '+' | '×'
+export type ColumnOp = '+' | '-' | '×' | '÷'
 
 export type ColumnProblem = {
   a: number
@@ -51,6 +52,7 @@ export type Question = {
   input: 'number' | 'compare' | 'choice' | 'same'
   choices?: string[]
   speak?: string
+  speakLang?: 'zh-HK' | 'en-US'
 }
 
 export type QuizStat = {
@@ -96,8 +98,10 @@ export type Stats = {
   olympiad: QuizStat
   readchar: QuizStat
   vocab: QuizStat
+  english: QuizStat
   shapes: QuizStat
   sudoku: { wins: number }
+  tents: { wins: number }
   smartSudoku: SmartSudokuProgress
   garden: GardenState
   missed: MissedQuestion[]

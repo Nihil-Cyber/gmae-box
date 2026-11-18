@@ -88,7 +88,7 @@ function clamp(n: number, min: number, max: number): number {
 /** 同時放出上限跟寵物款數：商店加一款，就可以再買多一隻位。 */
 export const MAX_PET_SLOTS = PETS.length
 export const MAX_YARD_LEVEL = 3
-export const SLOT_COSTS = [12, 20, 32, 40, 52] as const
+export const SLOT_COST = 50
 export const YARD_COSTS = [10, 18, 28] as const
 
 const PET_XS: Record<number, number[]> = {
@@ -159,9 +159,7 @@ function cleanSpots(
 
 export function nextSlotCost(slots: number): number | null {
   if (slots < 1 || slots >= MAX_PET_SLOTS) return null
-  const known = SLOT_COSTS[slots - 1]
-  if (known != null) return known
-  return SLOT_COSTS[SLOT_COSTS.length - 1] + 12 * (slots - SLOT_COSTS.length)
+  return SLOT_COST
 }
 
 export function nextYardCost(level: number): number | null {

@@ -1,4 +1,5 @@
 import type { Difficulty, Question } from '../types'
+import { columnPrompt, twoDigitColumn } from './column'
 import { randInt } from './random'
 
 function singleDigitAdd(): { a: number; b: number } {
@@ -57,21 +58,37 @@ function carryAdd(): { a: number; b: number } {
   return { a: aTens * 10 + aOnes, b: bTens * 10 + bOnes }
 }
 
+function borrowSub(): { a: number; b: number } {
+  const aOnes = randInt(0, 8)
+  const bOnes = randInt(aOnes + 1, 9)
+  const aTens = randInt(2, 9)
+  const bTens = randInt(1, aTens - 1)
+  return { a: aTens * 10 + aOnes, b: bTens * 10 + bOnes }
+}
+
 function pair(difficulty: Difficulty, op: '+' | '-'): { a: number; b: number } {
   if (difficulty === 'easy') return op === '+' ? singleDigitAdd() : singleDigitSub()
   if (difficulty === 'medium') return op === '+' ? within20Add() : within20Sub()
-  if (difficulty === 'expert') return carryAdd()
+  if (difficulty === 'expert') return op === '+' ? carryAdd() : borrowSub()
   return op === '+' ? noCarryAdd() : noBorrowSub()
 }
 
 export function makeAddSub(difficulty: Difficulty): Question {
-  const op: '+' | '-' = difficulty === 'expert' ? '+' : Math.random() < 0.5 ? '+' : '-'
+  const op: '+' | '-' =
+    difficulty === 'expert'
+      ? Math.random() < 0.5
+        ? '+'
+        : '-'
+      : Math.random() < 0.5
+        ? '+'
+        : '-'
   const { a, b } = pair(difficulty, op)
   const answer = op === '+' ? a + b : a - b
+  const column = twoDigitColumn(a, b, op)
   return {
-    prompt: difficulty === 'expert' ? '用直式加埋，由個位寫起。' : op === '+' ? '加埋係幾多？' : '差幾多？',
+    prompt: column ? columnPrompt(op) : op === '+' ? '加埋係幾多？' : '差幾多？',
     expression: `${a} ${op} ${b}`,
-    column: difficulty === 'expert' ? { a, b, op: '+' } : undefined,
+    column,
     answer,
     input: 'number',
   }

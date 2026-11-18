@@ -4,12 +4,14 @@ import { Home } from './components/Home'
 import { SkillSettings } from './components/SkillSettings'
 import { QuizGame } from './games/QuizGame'
 import { SudokuGame } from './games/SudokuGame'
+import { TentsGame } from './games/TentsGame'
 import { Garden } from './games/Garden'
 import { SmartSudokuGame } from './games/smartSudoku/SmartSudokuGame'
 import { makeAddSub } from './lib/addSub'
 import { makeMulDiv } from './lib/mulDiv'
 import { makeOlympiad } from './lib/olympiad'
 import { makeReadChar, makeVocab } from './lib/words'
+import { makeEnglish } from './lib/english'
 import { makeShapes } from './lib/shapes'
 import { addMissed, removeMissed } from './lib/missed'
 import { sanitizePlayerName } from './lib/playerName'
@@ -29,16 +31,16 @@ function localDay(offset = 0): string {
 
 const ADD_HINTS = {
   easy: '單數加減，例如 3 + 5、9 − 4',
-  medium: '20 以內加減，例如 8 + 7、15 − 6',
-  hard: '雙位數加減，唔使進位／借位',
-  expert: '雙位數加法，有進位，用直式由個位寫起',
+  medium: '20 以內加減；雙位數用直式，由個位寫起',
+  hard: '雙位數直式加減，唔使進位／借位，由個位寫起',
+  expert: '雙位數直式加減，有進位／借位，由個位寫起',
 }
 
 const MUL_HINTS = {
   easy: '1 到 10 嘅乘數表',
-  medium: '1 到 10 乘法，同埋答案少過 25 嘅除法',
-  hard: '乘除都有，除法答案少過 25',
-  expert: '雙位數 × 單位數，有進位，用直式由個位寫起',
+  medium: '1 到 10 乘法；雙位數除法用長除法，由左邊寫起',
+  hard: '雙位數直式乘、長除法；乘法個位唔使進位',
+  expert: '雙位數直式乘、長除法；乘法有進位',
 }
 
 const OLY_HINTS = {
@@ -60,6 +62,13 @@ const VOCAB_HINTS = {
   medium: '學校、朋友等詞語',
   hard: '較長詞語，仲要填缺字',
   expert: '較長詞語，仲要填缺字',
+}
+
+const ENGLISH_HINTS = {
+  easy: '三個字母嘅短字，例如 cat、dog、sun',
+  medium: '四個字母嘅字，仲會考英文字係咩意思',
+  hard: '長啲嘅字，仲要搵返漏咗嘅字母',
+  expert: '長啲嘅字，仲要搵返漏咗嘅字母',
 }
 
 const SHAPE_HINTS = {
@@ -119,6 +128,14 @@ export default function App() {
       ...prev,
       stars: prev.stars + bonus,
       sudoku: { wins: prev.sudoku.wins + 1 },
+    }))
+  }
+
+  function winTents(bonus: number) {
+    commit((prev) => ({
+      ...prev,
+      stars: prev.stars + bonus,
+      tents: { wins: prev.tents.wins + 1 },
     }))
   }
 
@@ -202,6 +219,7 @@ export default function App() {
             olympiad: stats.olympiad.skill,
             readchar: stats.readchar.skill,
             vocab: stats.vocab.skill,
+            english: stats.english.skill,
             shapes: stats.shapes.skill,
           }}
           playerName={stats.playerName}
@@ -306,6 +324,25 @@ export default function App() {
         />
       )}
 
+      {screen === 'english' && (
+        <QuizGame
+          gameId="english"
+          title="英文認字"
+          tone="sky"
+          hints={ENGLISH_HINTS}
+          skill={stats.english.skill}
+          muted={stats.muted}
+          canEase={canEase('english', stats.english.skill)}
+          playerName={stats.playerName}
+          makeQuestion={makeEnglish}
+          onBack={() => setScreen('home')}
+          onEase={() => changeSkill('english', -1)}
+          onMissed={(question) => recordMissed('english', question)}
+          onFirstTryCorrect={() => firstTryCorrect('english')}
+          onFinish={(score, info) => finishRound('english', score, info)}
+        />
+      )}
+
       {screen === 'shapes' && (
         <QuizGame
           gameId="shapes"
@@ -331,6 +368,15 @@ export default function App() {
           playerName={stats.playerName}
           onBack={() => setScreen('home')}
           onWin={winSudoku}
+        />
+      )}
+
+      {screen === 'tents' && (
+        <TentsGame
+          muted={stats.muted}
+          playerName={stats.playerName}
+          onBack={() => setScreen('home')}
+          onWin={winTents}
         />
       )}
 

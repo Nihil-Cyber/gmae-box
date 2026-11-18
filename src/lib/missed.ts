@@ -3,7 +3,7 @@ import type { Difficulty, MissedQuestion, Question, QuizGameId } from '../types'
 export const MAX_MISSED = 30
 export type MissedItem = MissedQuestion
 
-const GAMES: QuizGameId[] = ['addsub', 'muldiv', 'olympiad', 'readchar', 'vocab', 'shapes']
+const GAMES: QuizGameId[] = ['addsub', 'muldiv', 'olympiad', 'readchar', 'vocab', 'english', 'shapes']
 const SKILLS: Difficulty[] = ['easy', 'medium', 'hard', 'expert']
 const INPUTS = ['number', 'compare', 'choice', 'same'] as const
 

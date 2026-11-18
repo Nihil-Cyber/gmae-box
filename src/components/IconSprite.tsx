@@ -11,6 +11,8 @@ export type IconKind =
   | 'home-shapes'
   | 'home-readchar'
   | 'home-vocab'
+  | 'home-tents'
+  | 'home-english'
   | 'icon-star'
   | 'icon-sound'
   | 'icon-mute'
@@ -32,6 +34,8 @@ const VIEW: Record<IconKind, string> = {
   'home-shapes': '0 0 256 256',
   'home-readchar': '0 0 256 256',
   'home-vocab': '0 0 256 256',
+  'home-tents': '0 0 256 256',
+  'home-english': '0 0 256 256',
   'icon-star': '0 0 128 128',
   'icon-sound': '0 0 128 128',
   'icon-mute': '0 0 128 128',
@@ -54,6 +58,8 @@ const DEFAULT_SIZE: Record<IconKind, number> = {
   'home-shapes': 56,
   'home-readchar': 56,
   'home-vocab': 56,
+  'home-tents': 56,
+  'home-english': 56,
   'icon-star': 28,
   'icon-sound': 28,
   'icon-mute': 28,
@@ -178,6 +184,37 @@ const DRAW: Record<Exclude<IconKind, 'icon-cookie'>, JSX.Element> = {
         <rect x="148" y="112" width="48" height="10" rx="5" fill="#E2D2B8" />
         <rect x="148" y="134" width="60" height="10" rx="5" fill="#E2D2B8" />
         <rect x="148" y="156" width="40" height="10" rx="5" fill="#E2D2B8" />
+    </>
+  ),
+  'home-tents': (
+    <>
+      <ellipse cx="128" cy="230" rx="100" ry="10" fill="#2B2118" opacity="0.13" />
+      <rect x="36" y="40" width="184" height="184" rx="28" fill="#3D9A55" />
+      <rect x="36" y="40" width="184" height="184" rx="28" fill="#5AAA4A" />
+      <rect x="48" y="52" width="74" height="74" rx="16" fill="#7EC86A" />
+      <rect x="134" y="52" width="74" height="74" rx="16" fill="#8ED578" />
+      <rect x="48" y="138" width="74" height="74" rx="16" fill="#8ED578" />
+      <rect x="134" y="138" width="74" height="74" rx="16" fill="#F2B04A" />
+      <rect x="78" y="96" width="12" height="22" rx="3" fill="#9C6B45" />
+      <circle cx="84" cy="84" r="22" fill="#2F7A4A" />
+      <circle cx="84" cy="78" r="22" fill="#4DAA68" />
+      <path d="M148 196 L185 148 L222 196 Z" fill="#C97A2A" />
+      <path d="M152 196 L185 154 L218 196 Z" fill="#F2B04A" />
+      <path d="M185 158 V196" stroke="#C97A2A" strokeWidth="4" strokeLinecap="round" />
+    </>
+  ),
+  'home-english': (
+    <>
+      <ellipse cx="128" cy="226" rx="104" ry="10" fill="#2B2118" opacity="0.13" />
+      <rect x="22" y="104" width="70" height="78" rx="16" fill="#C8473A" />
+      <rect x="22" y="98" width="70" height="78" rx="16" fill="#E24C3B" />
+      <path d="M42 160 L57 116 L72 160 M47 146 H67" stroke="#FFFDF8" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="93" y="74" width="70" height="78" rx="16" fill="#1F5A8A" />
+      <rect x="93" y="68" width="70" height="78" rx="16" fill="#2B78B5" />
+      <path d="M114 86 V128 H134 Q146 128 146 117 Q146 107 134 107 H114 M114 107 H131 Q142 107 142 96.5 Q142 86 131 86 H114" stroke="#FFFDF8" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="164" y="114" width="70" height="78" rx="16" fill="#C98A2E" />
+      <rect x="164" y="108" width="70" height="78" rx="16" fill="#F2B04A" />
+      <path d="M216 132 Q206 124 196 126 Q182 130 182 148 Q182 166 196 168 Q206 170 216 162" stroke="#FFFDF8" strokeWidth="9" fill="none" strokeLinecap="round" />
     </>
   ),
   'icon-star': (

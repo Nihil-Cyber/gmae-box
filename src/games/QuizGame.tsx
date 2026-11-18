@@ -268,7 +268,7 @@ export function QuizGame({
                   if (!window.speechSynthesis || !question.speak) return
                   window.speechSynthesis.cancel()
                   const utter = new SpeechSynthesisUtterance(question.speak)
-                  utter.lang = 'zh-HK'
+                  utter.lang = question.speakLang ?? 'zh-HK'
                   utter.rate = 0.85
                   window.speechSynthesis.speak(utter)
                 }}
