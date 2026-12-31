@@ -4,6 +4,7 @@ import { DIFFICULTY_LABEL } from '../types'
 import { playCorrect, playTap, playWin, playWrong, unlockAudio } from '../lib/audio'
 import { nextSkill } from '../lib/skill'
 import { ORDER_JOIN } from '../lib/literacy/sentence'
+import { Buddy, BuddyScene } from '../components/Buddy'
 import { Confetti } from '../components/Confetti'
 import { NumberPad } from '../components/NumberPad'
 import { IconSprite, StarMark } from '../components/IconSprite'
@@ -239,11 +240,14 @@ export function QuizGame({
   const willPromote = Boolean(promoted && firstTry >= 8)
 
   const done = feedback === 'ok' || feedback === 'reveal'
+  const mood = feedback === 'ok' ? 'happy' : feedback ? 'oops' : 'idle'
+  // 有圖或者要入數字嘅題目，旁邊有位；其他題目就同回饋排成一行。
+  const buddyBeside = Boolean(question.picture) || question.input === 'number'
   const feedbackLine = (
     <div
       className={`feedback ${feedback === 'ok' ? 'ok' : ''} ${feedback === 'bad' || feedback === 'reveal' ? 'bad' : ''}`}
     >
-      {feedback === 'ok' && (tries === 0 ? '答啱喇！⭐' : '答啱喇！')}
+      {feedback === 'ok' && (tries === 0 ? '第一次就答啱喇！' : '答啱喇！')}
       {feedback === 'bad' && '差少少，再諗諗！'}
       {feedback === 'reveal' && `呢題答案係 ${question.answerText ?? question.answer}`}
     </div>
@@ -267,6 +271,7 @@ export function QuizGame({
 
       {phase === 'setup' && (
         <>
+          <BuddyScene game={gameId} />
           <p className="prompt">
             {reviewing
               ? reviewQueue!.length
@@ -319,7 +324,7 @@ export function QuizGame({
               </button>
             )}
           </div>
-          <div className={`question-card ${question.column ? 'has-column' : ''} ${shake ? 'shake' : ''}`}>
+          <div className={`question-card ${question.column ? 'has-column' : buddyBeside ? 'with-buddy' : ''} ${shake ? 'shake' : ''}`}>
             {/* 直式題好高，對錯回饋借用題目嗰行，唔使捲落去先見到。 */}
             {question.column && feedback ? feedbackLine : <p className="prompt">{question.prompt}</p>}
             {question.speak && (
@@ -341,7 +346,9 @@ export function QuizGame({
               </div>
             )}
             {question.picture && (
-              <WordPicture id={question.picture} label={question.prompt} />
+              <div key={`${index}-${question.picture}`} className={`picture-stage ${feedback === 'ok' ? 'cheer' : ''}`}>
+                <WordPicture id={question.picture} label={question.prompt} />
+              </div>
             )}
             {question.column && (
               <ColumnMath
@@ -358,7 +365,18 @@ export function QuizGame({
                 onSubmit={(value) => check(value)}
               />
             )}
-            {!question.column && question.expression && (
+            {question.expression?.includes('⭐') && (
+              <div className="star-field" role="img" aria-label="一行行嘅星星">
+                {question.expression.split('\n').map((row, r) => (
+                  <span key={r}>
+                    {[...row].map((_, c) => (
+                      <StarMark key={c} size={34} />
+                    ))}
+                  </span>
+                ))}
+              </div>
+            )}
+            {!question.column && question.expression && !question.expression.includes('⭐') && (
               <p
                 className={`expression ${/[\u4e00-\u9fff]/.test(question.expression) ? 'han' : ''}`}
               >
@@ -368,7 +386,18 @@ export function QuizGame({
             {question.input === 'number' && !question.column && (
               <div className={`answer-box ${input ? '' : 'caret'}`}>{input}</div>
             )}
-            {!question.column && feedbackLine}
+            {!question.column && buddyBeside && (
+              <>
+                <Buddy game={gameId} mood={mood} />
+                {feedbackLine}
+              </>
+            )}
+            {!question.column && !buddyBeside && (
+              <div className="buddy-row">
+                <Buddy game={gameId} mood={mood} />
+                {feedbackLine}
+              </div>
+            )}
           </div>
 
           {question.input === 'number' && !question.column && (
@@ -495,6 +524,7 @@ export function QuizGame({
 
       {phase === 'result' && (
         <div className="result">
+          <BuddyScene game={gameId} won line="多謝你陪我玩！" />
           <h2>{praise(firstTry, roundSize, playerName)}</h2>
           <p className="big">
             <StarMark size={28} /> {firstTry}

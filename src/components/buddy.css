@@ -1,0 +1,127 @@
+.buddy {
+  display: inline-block;
+  line-height: 0;
+  transform-origin: 50% 100%;
+}
+.buddy.oops { transform: rotate(-9deg); }
+
+.buddy-scene {
+  position: relative;
+  height: 210px;
+  margin: 0 0 16px;
+  border-radius: 26px;
+  overflow: hidden;
+  background: linear-gradient(#a9dbf3, #e2f4f6);
+  box-shadow: var(--shadow);
+}
+.buddy-scene.won { background: linear-gradient(#ffd98a, #fff1cd); }
+.buddy-land {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.buddy-line {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  padding: 7px 16px;
+  border-radius: 16px;
+  background: var(--white);
+  font-size: 17px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.buddy-line::after {
+  content: '';
+  position: absolute;
+  left: 34%;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  rotate: 45deg;
+  border-radius: 2px;
+}
+.buddy-cast {
+  position: absolute;
+  inset: auto 0 6px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
+  line-height: 0;
+}
+
+/* 題目卡：動物企喺答案旁邊，唔會推低鍵盤。 */
+.question-card.with-buddy { position: relative; }
+.with-buddy > .buddy {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+}
+.with-buddy > .feedback { padding-inline: 62px; }
+@media (max-width: 420px) {
+  .with-buddy > .feedback { padding-inline: 76px 0; }
+}
+.buddy-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.buddy-row .feedback { margin-top: 0; text-align: left; }
+.buddy-row .feedback:empty { display: none; }
+
+.picture-stage {
+  position: relative;
+  width: min(212px, 58vw);
+  margin: 4px auto 8px;
+}
+.picture-stage::before {
+  content: '';
+  position: absolute;
+  inset: 4% 0 2%;
+  border-radius: 46% 54% 52% 48% / 52% 48% 54% 46%;
+  background: #dcf0f7;
+}
+.picture-stage .word-art {
+  position: relative;
+  width: 88%;
+  margin: 0 auto;
+}
+
+.star-field { display: grid; gap: 4px; justify-items: center; }
+.star-field > span { display: flex; gap: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.reading-aid) .buddy.idle { animation: buddy-breathe 2.8s ease-in-out infinite; }
+  .buddy.happy { animation: buddy-jump 0.62s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .buddy-scene.won .buddy.happy { animation-iteration-count: 3; }
+  .buddy.oops { animation: buddy-think 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .picture-stage .word-art { animation: art-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+  .picture-stage.cheer .word-art { animation: buddy-jump 0.62s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .tents-mark.pop { animation: art-in 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+  .app:not(.reading-aid) .drift { animation: drift 9s ease-in-out infinite alternate; }
+}
+
+@keyframes buddy-breathe {
+  50% { transform: translateY(-3px) scale(1.03, 0.98); }
+}
+@keyframes buddy-jump {
+  20% { transform: scale(1.1, 0.88); }
+  55% { transform: translateY(-20px) scale(0.96, 1.06); }
+  82% { transform: scale(1.06, 0.95); }
+}
+@keyframes buddy-think {
+  from { transform: rotate(7deg); }
+}
+@keyframes art-in {
+  from { transform: scale(0.8) rotate(-4deg); }
+}
+@keyframes drift {
+  to { transform: translateX(34px); }
+}

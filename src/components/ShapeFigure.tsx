@@ -42,12 +42,43 @@ function geometry(kind: ShapeKind) {
   }
 }
 
+/** 表情放喺圖形嘅重心；圓環中間係窿，所以冇表情。 */
+const FACE_AT: Partial<Record<ShapeKind, [number, number]>> = {
+  triangle: [50, 64],
+  star: [50, 48],
+  heart: [50, 42],
+  crescent: [31, 50],
+  arrow: [50, 42],
+  trap: [50, 56],
+}
+
+function Face({ kind, rotation }: { kind: ShapeKind; rotation: number }) {
+  if (kind === 'ring') return null
+  const [x, y] = FACE_AT[kind] ?? [50, 50]
+  const size = kind === 'crescent' ? 0.62 : kind === 'oval' || kind === 'star' ? 0.85 : 1
+  return (
+    // 圖形點轉都好，表情永遠企直，唔會變成另一個分辨線索。
+    <g transform={`rotate(${rotation} 50 50) translate(${x} ${y}) rotate(${-rotation}) scale(${size})`}>
+      <ellipse cx="-9" cy="-2" rx="5" ry="6" fill="#FFFFFF" />
+      <ellipse cx="9" cy="-2" rx="5" ry="6" fill="#FFFFFF" />
+      <ellipse cx="-8" cy="-1" rx="2.8" ry="3.8" fill="#2B2118" />
+      <ellipse cx="10" cy="-1" rx="2.8" ry="3.8" fill="#2B2118" />
+      <path d="M-5 8 Q0 13.5 5 8" fill="none" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+    </g>
+  )
+}
+
 export function ShapeFigure({ figure }: { figure: Figure }) {
+  const turn = `rotate(${figure.rotation} 50 50)`
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <g transform={`rotate(${figure.rotation} 50 50)`} fill={figure.color}>
+      <g transform={`translate(0 5) ${turn}`} fill={`color-mix(in srgb, ${figure.color} 72%, #2B2118)`}>
         {geometry(figure.kind)}
       </g>
+      <g transform={turn} fill={figure.color}>
+        {geometry(figure.kind)}
+      </g>
+      <Face kind={figure.kind} rotation={figure.rotation} />
     </svg>
   )
 }

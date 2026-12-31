@@ -9,6 +9,7 @@ import {
   type Grid,
 } from '../lib/sudoku'
 import { playCorrect, playTap, playWin, playWrong, unlockAudio } from '../lib/audio'
+import { BuddyScene } from '../components/Buddy'
 import { Confetti } from '../components/Confetti'
 import { IconSprite, StarMark } from '../components/IconSprite'
 import { DifficultyPicker } from '../components/DifficultyPicker'
@@ -157,6 +158,7 @@ export function SudokuGame({ muted, playerName, onBack, onWin }: Props) {
 
       {phase === 'setup' && (
         <>
+          <BuddyScene game="sudoku" />
           <p className="prompt">每行、每列、每個 2×2 小方格都要有 1～4，而且唔可以重複。</p>
           <DifficultyPicker value={difficulty} onChange={setDifficulty} hints={HINTS} />
           <button type="button" className="primary" onClick={() => deal()}>
@@ -232,6 +234,7 @@ export function SudokuGame({ muted, playerName, onBack, onWin }: Props) {
 
           {phase === 'win' && (
             <div className="result" style={{ marginTop: 18, width: '100%' }}>
+              <BuddyScene game="sudoku" won line="多謝你陪我玩！" />
               <h2>完成喇！好叻啊 {playerName}！</h2>
               <p className="big">
                 <StarMark size={28} /> +{difficulty === 'hard' ? 5 : difficulty === 'medium' ? 4 : 3}

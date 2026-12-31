@@ -16,6 +16,7 @@ import {
   type Digit,
 } from '../../lib/smartSudoku'
 import { playPop, playTap, playWin, playWrong, unlockAudio } from '../../lib/audio'
+import { BuddyScene } from '../../components/Buddy'
 import { Confetti } from '../../components/Confetti'
 import { IconSprite, StarMark } from '../../components/IconSprite'
 import { DifficultyPicker } from '../../components/DifficultyPicker'
@@ -279,6 +280,7 @@ export function SmartSudokuGame({
 
       {phase === 'setup' && (
         <>
+          <BuddyScene game="smartSudoku" />
           <p className="prompt">每行、每列、每個 2×3 格都要有 1–6。</p>
           <DifficultyPicker value={difficulty} onChange={setDifficulty} hints={SETUP_HINTS} />
           <button type="button" className="primary" onClick={() => deal(difficulty)}>
@@ -336,7 +338,8 @@ export function SmartSudokuGame({
 
           {phase === 'win' && (
             <div className="ss-win">
-              <h2>🎉 完成！</h2>
+              <BuddyScene game="smartSudoku" won line="多謝你陪我玩！" />
+              <h2>完成喇！</h2>
               <p>好叻啊 {playerName}！</p>
               <div className="actions">
                 <button type="button" className="ghost" onClick={() => deal(difficulty)}>
