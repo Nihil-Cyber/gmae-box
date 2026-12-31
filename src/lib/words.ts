@@ -38,7 +38,7 @@ const CHARS: CharItem[] = [
   { char: '門', meaning: '出入嘅門', art: 'door', level: 'easy' },
   { char: '雨', meaning: '落雨', art: 'rain', level: 'easy' },
   { char: '貓', meaning: '喵喵叫嘅動物', art: 'cat', level: 'medium' },
-  { char: '狗', meaning: '旺旺叫嘅動物', art: 'dog', level: 'medium' },
+  { char: '狗', meaning: '汪汪叫嘅動物', art: 'dog', level: 'medium' },
   { char: '羊', meaning: '咩咩叫嘅動物', art: 'sheep', level: 'medium' },
   { char: '牛', meaning: '耕田嘅動物', art: 'cow', level: 'medium' },
   { char: '馬', meaning: '會跑嘅動物', art: 'horse', level: 'medium' },
@@ -77,7 +77,7 @@ const WORDS: WordItem[] = [
   { word: '星星', meaning: '夜空一閃一閃', art: 'star', level: 'easy' },
   { word: '蘋果', meaning: '紅紅圓圓嘅生果', art: 'apple', level: 'easy' },
   { word: '香蕉', meaning: '黃黃彎彎嘅生果', art: 'banana', level: 'easy' },
-  { word: '小狗', meaning: '會旺旺叫嘅動物', art: 'dog', level: 'easy' },
+  { word: '小狗', meaning: '會汪汪叫嘅動物', art: 'dog', level: 'easy' },
   { word: '小貓', meaning: '會喵喵叫嘅動物', art: 'cat', level: 'easy' },
   { word: '小鳥', meaning: '會飛嘅細隻動物', art: 'bird', level: 'easy' },
   { word: '花朵', meaning: '靚靚嘅花', art: 'flower', level: 'easy' },
@@ -187,7 +187,7 @@ export function makeVocab(difficulty: Difficulty): Question {
     const shown = item.word.split('').map((ch, i) => (i === hideAt ? '□' : ch)).join('')
     const missing = item.word[hideAt]!
     const extraChars = shuffle(
-      WORDS.flatMap((w) => w.word.split('')).filter((ch) => ch !== missing),
+      [...new Set(WORDS.flatMap((w) => w.word.split('')))].filter((ch) => ch !== missing),
     ).slice(0, 3)
     return {
       prompt: `填返缺咗嗰個字：${item.meaning}`,

@@ -41,7 +41,6 @@ type Props = {
   onMovePet: (id: string, spot: GardenSpot) => void
   onMoveDecor: (id: string, spot: GardenSpot) => void
   onHeartEnd: (id: number) => void
-  onLeaveEnd: (id: string) => void
   playerName: string
 }
 
@@ -66,7 +65,6 @@ export function HabitatStage({
   onMovePet,
   onMoveDecor,
   onHeartEnd,
-  onLeaveEnd,
   playerName,
 }: Props) {
   const sceneRef = useRef<HTMLDivElement>(null)
@@ -205,7 +203,6 @@ export function HabitatStage({
               dragging={drag?.id === id}
               onPointerDown={(event, itemSpot) => beginDrag(event, id, 'sky', itemSpot, () => onHideDecor(id))}
               onTap={() => onHideDecor(id)}
-              onLeaveEnd={onLeaveEnd}
             />
           ))}
           {groundItems.map((id) => (
@@ -219,7 +216,6 @@ export function HabitatStage({
               dragging={drag?.id === id}
               onPointerDown={(event, itemSpot) => beginDrag(event, id, 'ground', itemSpot, () => onHideDecor(id))}
               onTap={() => onHideDecor(id)}
-              onLeaveEnd={onLeaveEnd}
             />
           ))}
           {pets.length === 0 ? (
@@ -302,7 +298,6 @@ function DecoButton({
   dragging,
   onPointerDown,
   onTap,
-  onLeaveEnd,
 }: {
   id: string
   item: ShopItem | undefined
@@ -312,7 +307,6 @@ function DecoButton({
   dragging: boolean
   onPointerDown: (event: PointerEvent<HTMLButtonElement>, spot: GardenSpot) => void
   onTap: () => void
-  onLeaveEnd: (id: string) => void
 }) {
   if (!item) return null
   const kind = decoKind(id)
@@ -324,9 +318,6 @@ function DecoButton({
       onPointerDown={(event) => onPointerDown(event, spot)}
       onClick={(event) => {
         if (event.detail === 0) onTap()
-      }}
-      onAnimationEnd={() => {
-        if (leaving) onLeaveEnd(id)
       }}
       aria-label={`拖去搬${item.name}，撳一下收起`}
     >

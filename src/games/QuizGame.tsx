@@ -164,6 +164,14 @@ export function QuizGame({
     setFeedback('bad')
   }
 
+  /** 長除法中途寫錯：唔再當第一次答啱，但留喺度畀佢跟提示改。 */
+  function stepMistake() {
+    if (feedback === 'ok' || feedback === 'reveal') return
+    if (tries === 0 && !reviewing) onMissed?.(question)
+    setTries((n) => n + 1)
+    beep('bad')
+  }
+
   const checkRef = useRef(check)
   const inputRef = useRef(input)
 
@@ -182,7 +190,7 @@ export function QuizGame({
         })
       }
       if (event.key === 'Backspace') setInput((cur) => cur.slice(0, -1))
-      if (event.key === 'Enter') checkRef.current(inputRef.current)
+      if (event.key === 'Enter' && inputRef.current) checkRef.current(inputRef.current)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -250,6 +258,7 @@ export function QuizGame({
             <button
               type="button"
               className="ease-btn"
+              disabled={feedback === 'ok' || feedback === 'reveal'}
               onClick={() => {
                 setEased(true)
                 onEase()
@@ -299,6 +308,7 @@ export function QuizGame({
                 onDigit={() => {
                   if (feedback === 'bad') setFeedback(null)
                 }}
+                onMistake={stepMistake}
                 onSubmit={(value) => check(value)}
               />
             )}

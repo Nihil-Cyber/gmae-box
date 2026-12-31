@@ -6,10 +6,10 @@ function geometry(kind: ShapeKind) {
       return <circle cx="50" cy="50" r="32" />
     case 'ring':
       return (
-        <g fillRule="evenodd">
-          <circle cx="50" cy="50" r="32" />
-          <circle cx="50" cy="50" r="16" />
-        </g>
+        <path
+          fillRule="evenodd"
+          d="M50 18 A32 32 0 1 1 50 82 A32 32 0 1 1 50 18Z M50 34 A16 16 0 1 1 50 66 A16 16 0 1 1 50 34Z"
+        />
       )
     case 'square':
       return <rect x="20" y="20" width="60" height="60" rx="4" />
@@ -34,12 +34,7 @@ function geometry(kind: ShapeKind) {
     case 'oval':
       return <ellipse cx="50" cy="50" rx="22" ry="34" />
     case 'crescent':
-      return (
-        <g fillRule="evenodd">
-          <circle cx="46" cy="50" r="30" />
-          <circle cx="62" cy="42" r="24" />
-        </g>
-      )
+      return <path d="M62 18 A34 34 0 1 0 62 82 A40 40 0 0 1 62 18Z" />
     case 'arrow':
       return <polygon points="50,12 82,46 64,46 64,88 36,88 36,46 18,46" />
     case 'trap':

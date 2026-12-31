@@ -6,6 +6,7 @@ import {
   type ShopItem,
   clampSpot,
   decorById,
+  feedGarden,
   nextSlotCost,
   nextYardCost,
   normalizeGarden,
@@ -31,6 +32,9 @@ type Props = {
   onChange: (updater: (garden: GardenState, stars: number) => { garden: GardenState; stars: number }) => void
 }
 
+/** 同 garden.css 嘅 deco-leave 動畫長度一致。 */
+const LEAVE_MS = 260
+
 type Heart = { id: number; dx: number; petId: string }
 
 export function Garden({ stats, onBack, onChange }: Props) {
@@ -47,6 +51,7 @@ export function Garden({ stats, onBack, onChange }: Props) {
   const [flashId, setFlashId] = useState<string | null>(null)
   const [shakeId, setShakeId] = useState<string | null>(null)
   const heartSeq = useRef(0)
+  const feedingRef = useRef(false)
   const garden = useMemo(() => tickGarden(stats.garden), [stats.garden])
   const placed = garden.placedPets.filter(isPetKind)
   const muted = stats.muted
@@ -250,6 +255,8 @@ export function Garden({ stats, onBack, onChange }: Props) {
   function hideDecor(id: string) {
     if (leaving.includes(id)) return
     setLeaving((prev) => [...prev, id])
+    // 商店入面同「減少動態效果」都冇離場動畫，所以用計時器收起，唔等 animationend。
+    window.setTimeout(() => finishLeave(id), LEAVE_MS)
     tap()
   }
 
@@ -262,7 +269,7 @@ export function Garden({ stats, onBack, onChange }: Props) {
   }
 
   function feed() {
-    if (placed.length === 0) return
+    if (placed.length === 0 || feedingRef.current) return
     if (stats.stars < 1) {
       beep(false)
       setFeedShake(true)
@@ -270,17 +277,11 @@ export function Garden({ stats, onBack, onChange }: Props) {
       note('星星唔夠呀')
       return
     }
+    feedingRef.current = true
     setFeeding(true)
     window.setTimeout(() => {
-      commit((g, stars) => ({
-        stars: stars - 1,
-        garden: {
-          ...g,
-          hunger: Math.min(100, g.hunger + 28),
-          happiness: Math.min(100, g.happiness + 8),
-          lastTick: Date.now(),
-        },
-      }))
+      commit((g, stars) => feedGarden(g, stars))
+      feedingRef.current = false
       setFeeding(false)
       setPatting(true)
       setPetMoodFx('happy')
@@ -352,7 +353,6 @@ export function Garden({ stats, onBack, onChange }: Props) {
             onMovePet={movePet}
             onMoveDecor={moveDecor}
             onHeartEnd={(id) => setHearts((prev) => prev.filter((h) => h.id !== id))}
-            onLeaveEnd={finishLeave}
             playerName={stats.playerName}
           />
           {(placed.length > 0 || garden.placedDecor.length > 0) && (

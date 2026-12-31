@@ -214,6 +214,26 @@ export function tickGarden(garden: GardenState, now = Date.now()): GardenState {
   }
 }
 
+export const FEED_COST = 1
+
+/** 餵一次零食；星星唔夠就原封不動，唔會變負數。 */
+export function feedGarden(
+  garden: GardenState,
+  stars: number,
+  now = Date.now(),
+): { garden: GardenState; stars: number } {
+  if (stars < FEED_COST) return { garden, stars }
+  return {
+    stars: stars - FEED_COST,
+    garden: {
+      ...garden,
+      hunger: Math.min(100, garden.hunger + 28),
+      happiness: Math.min(100, garden.happiness + 8),
+      lastTick: now,
+    },
+  }
+}
+
 export function petMood(garden: GardenState): string {
   if (garden.placedPets.length === 0) return '去商店領養一隻寵物啦！'
   if (garden.hunger < 25) return '肚餓喇，想食零食。'

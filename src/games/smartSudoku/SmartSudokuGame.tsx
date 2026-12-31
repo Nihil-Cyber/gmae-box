@@ -206,21 +206,17 @@ export function SmartSudokuGame({
 
   function applyHintFill(row: number, col: number, digit: Digit) {
     if (phase !== 'play' || given[row]![col]) return
-    let completed = false
-    setBoard((current) => {
-      const next = cloneBoard(current)
-      next[row]![col] = digit
-      setHistory((prev) => [...prev, cloneBoard(current)])
-      completed = checkCompletion(next)
-      return next
-    })
+    const next = cloneBoard(board)
+    next[row]![col] = digit
+    setHistory((prev) => [...prev, cloneBoard(board)])
+    setBoard(next)
     setSelected([row, col])
     setPaint(null)
     setHintCell(null)
     setHintStage(0)
     flash(row, col, 'bounce', 480)
     beep('pop')
-    if (completed) finish()
+    if (checkCompletion(next)) finish()
   }
 
   function hint() {
