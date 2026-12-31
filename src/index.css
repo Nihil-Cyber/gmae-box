@@ -1297,3 +1297,95 @@ button {
     height: 70px;
   }
 }
+
+.play-meta .rules {
+  margin-top: 0;
+}
+
+.question-card.has-column .feedback {
+  margin: 0 0 10px;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* 手機：題目、答案格同數字鍵盤要喺同一個畫面，講解放喺鍵盤下面。 */
+@media (max-width: 719px) {
+  .play-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+  }
+
+  .play-meta .ease-btn {
+    margin: 0;
+  }
+
+  .progress-track {
+    margin-bottom: 4px;
+  }
+
+  .question-card.has-column {
+    padding: 12px;
+  }
+
+  .has-column .prompt,
+  .question-card.has-column .feedback {
+    margin-bottom: 4px;
+  }
+
+  .column-math {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .column-math .column-digit,
+  .column-math .column-op,
+  .column-math .column-answer,
+  .column-math .long-div-cell.dividend {
+    min-height: 40px;
+    font-size: 28px;
+  }
+
+  .column-math .long-div-cell {
+    min-height: 28px;
+  }
+
+  .column-math .column-carry-keys {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin-top: 8px;
+  }
+
+  .column-math .column-carry-keys-label {
+    font-size: 13px;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .column-math .pad {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px 6px;
+    margin-top: 10px;
+  }
+
+  .column-math .key {
+    height: 50px;
+    border-radius: 14px;
+    font-size: 24px;
+  }
+
+  .column-math .key.ok,
+  .column-math .key.warn {
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .column-math .column-coach {
+    order: 1;
+    margin-top: 14px;
+  }
+}
