@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countTentSolutions,
   diagnose,
+  fallback,
   generateTents,
   hintCell,
   isSolved,
@@ -85,5 +87,32 @@ describe('tents puzzle', () => {
     }
     expect(extra).toBeDefined()
     expect(hintCell(level, grid)).toEqual({ r: extra!.r, c: extra!.c, tent: false })
+  })
+
+  it('counts both ways when a puzzle is ambiguous', () => {
+    const level = {
+      size: 3,
+      trees: [
+        { r: 0, c: 1 },
+        { r: 2, c: 1 },
+      ],
+      rowClues: [1, 0, 1],
+      colClues: [1, 0, 1],
+      solution: [
+        [true, false, false],
+        [false, false, false],
+        [false, false, true],
+      ],
+    }
+    expect(countTentSolutions(level, 9)).toBe(2)
+  })
+
+  it('only deals puzzles with exactly one solution', () => {
+    for (const difficulty of ['easy', 'medium', 'hard'] as const) {
+      expect(countTentSolutions(fallback(difficulty))).toBe(1)
+      for (let i = 0; i < 300; i += 1) {
+        expect(countTentSolutions(generateTents(difficulty))).toBe(1)
+      }
+    }
   })
 })

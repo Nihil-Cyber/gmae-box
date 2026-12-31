@@ -174,6 +174,42 @@ export function isSolved(level: TentsLevel, grid: boolean[][]): boolean {
   return true
 }
 
+/** 數有幾多個唔同擺法過到關，數到 limit 就停。 */
+export function countTentSolutions(level: TentsLevel, limit = 2): number {
+  const { size, trees } = level
+  const grid = blankFlags(size)
+  const rows = [...level.rowClues]
+  const cols = [...level.colClues]
+  let found = 0
+
+  const search = (index: number): void => {
+    if (found >= limit) return
+    const r = Math.floor(index / size)
+    const c = index % size
+    // 啱啱行完一行，嗰行格數一定要用晒。
+    if (c === 0 && r > 0 && rows[r - 1] !== 0) return
+    if (r === size) {
+      if (isSolved(level, grid)) found += 1
+      return
+    }
+    // 斜角有帳幕就一定犯規，唔使再試落去。
+    const diagonal = r > 0 && (grid[r - 1]![c - 1] || grid[r - 1]![c + 1])
+    if (rows[r]! > 0 && cols[c]! > 0 && !diagonal && !hasTreeAt(trees, { r, c })) {
+      grid[r]![c] = true
+      rows[r]! -= 1
+      cols[c]! -= 1
+      search(index + 1)
+      grid[r]![c] = false
+      rows[r]! += 1
+      cols[c]! += 1
+    }
+    search(index + 1)
+  }
+
+  search(0)
+  return found
+}
+
 function cellSet(cells: Cell[]): Set<string> {
   return new Set(cells.map(cellKey))
 }
@@ -269,7 +305,7 @@ function tryBuild(
   return level
 }
 
-function fallback(difficulty: BasicDifficulty): TentsLevel {
+export function fallback(difficulty: BasicDifficulty): TentsLevel {
   if (difficulty === 'hard') {
     const trees = [
       { r: 0, c: 1 },
@@ -344,7 +380,8 @@ export function generateTents(difficulty: BasicDifficulty): TentsLevel {
   const maxClue = difficulty === 'easy' ? 2 : 3
   for (let i = 0; i < 160; i += 1) {
     const level = tryBuild(size, treeCount, doubleChance, maxClue)
-    if (level) return level
+    // 多過一個解嘅話，提示會收走其實擺啱嘅帳幕。
+    if (level && countTentSolutions(level) === 1) return level
   }
   return fallback(difficulty)
 }
