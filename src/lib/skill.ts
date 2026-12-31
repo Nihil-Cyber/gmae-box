@@ -12,6 +12,12 @@ export const QUIZ_TITLES: Record<QuizGameId, string> = {
   vocab: '單字配對',
   english: '英文認字',
   shapes: '圖形一樣',
+  radical: '部件拆字',
+  morph: '詞語積木',
+  sound: '粵音小耳朵',
+  sentence: '句子排隊',
+  find: '搵字小偵探',
+  memory: '記憶排排坐',
 }
 
 export function maxSkill(game: QuizGameId): Difficulty {

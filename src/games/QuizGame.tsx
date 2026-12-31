@@ -3,14 +3,22 @@ import type { Difficulty, MissedQuestion, Question, QuizGameId, Tone } from '../
 import { DIFFICULTY_LABEL } from '../types'
 import { playCorrect, playTap, playWin, playWrong, unlockAudio } from '../lib/audio'
 import { nextSkill } from '../lib/skill'
+import { ORDER_JOIN } from '../lib/literacy/sentence'
 import { Confetti } from '../components/Confetti'
 import { NumberPad } from '../components/NumberPad'
 import { IconSprite, StarMark } from '../components/IconSprite'
 import { ShapeFigure } from '../components/ShapeFigure'
 import { WordPicture } from '../components/WordPicture'
 import { ColumnMath } from '../components/ColumnMath'
+import { FindGrid } from '../components/FindGrid'
+import { TileOrder } from '../components/TileOrder'
+import { speak, stopSpeaking } from '../lib/speech'
 
 const TOTAL = 10
+
+function sameKey(q: Question): string {
+  return JSON.stringify([q.prompt, q.expression, q.picture, q.figures, q.answer])
+}
 
 type Props = {
   gameId: QuizGameId
@@ -21,6 +29,10 @@ type Props = {
   muted: boolean
   canEase: boolean
   playerName: string
+  /** 讀寫輔助：出新題就自動讀題目。 */
+  autoRead?: boolean
+  /** 完局後返回掣嘅字。 */
+  backLabel?: string
   makeQuestion: (difficulty: Difficulty) => Question
   reviewQueue?: MissedQuestion[]
   onBack: () => void
@@ -47,6 +59,8 @@ export function QuizGame({
   muted,
   canEase,
   playerName,
+  autoRead = false,
+  backLabel = '返主頁',
   makeQuestion,
   reviewQueue,
   onBack,
@@ -71,6 +85,8 @@ export function QuizGame({
   const [celebrate, setCelebrate] = useState(false)
   const [eased, setEased] = useState(false)
   const [roundSkill, setRoundSkill] = useState(skill)
+  const seen = useRef<string[]>([])
+  const explainRef = useRef<HTMLDivElement>(null)
   const roundSize = reviewing ? roundQueue.length : TOTAL
 
   function beep(kind: 'tap' | 'ok' | 'bad' | 'win') {
@@ -92,14 +108,36 @@ export function QuizGame({
 
   function questionAt(queue: MissedQuestion[], i: number): Question {
     if (reviewing) return queue[i]!.question
-    return makeQuestion(skill)
+    return freshQuestion()
+  }
+
+  /** 同一局盡量唔重複；題庫細到避唔到，都唔會連續兩次出同一題。 */
+  function freshQuestion(): Question {
+    const last = seen.current[seen.current.length - 1]
+    let next = makeQuestion(skill)
+    for (let i = 0; i < 30 && seen.current.includes(sameKey(next)); i += 1) {
+      const other = makeQuestion(skill)
+      if (sameKey(other) !== last) next = other
+    }
+    seen.current.push(sameKey(next))
+    return next
   }
 
   useEffect(() => {
     if (phase !== 'play' || reviewing) return
-    resetItem(makeQuestion(skill))
+    resetItem(freshQuestion())
     setRoundSkill(skill)
   }, [skill])
+
+  useEffect(() => {
+    if (autoRead && !muted && phase === 'play') speak(question.prompt)
+  }, [autoRead, muted, phase, question])
+
+  useEffect(() => {
+    explainRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [feedback])
+
+  useEffect(() => stopSpeaking, [])
 
   function nextQuestion(nextIndex: number, nextFirstTry: number) {
     if (nextIndex >= roundSize) {
@@ -123,6 +161,7 @@ export function QuizGame({
       return
     }
     beep('tap')
+    seen.current = []
     setRoundQueue(queue)
     setIndex(0)
     setRoundSkill(queue[0]?.skill ?? skill)
@@ -136,7 +175,7 @@ export function QuizGame({
   function check(raw: string) {
     if (feedback === 'ok' || feedback === 'reveal') return
     const expected = String(question.answer)
-    if (raw === expected) {
+    if (raw === expected || question.accept?.includes(raw)) {
       const gained = tries === 0 ? 1 : 0
       const nextFirstTry = firstTry + gained
       setFirstTry(nextFirstTry)
@@ -144,7 +183,7 @@ export function QuizGame({
       beep('ok')
       if (gained) onFirstTryCorrect()
       if (reviewing) onReviewCorrect?.(roundQueue[index]!.id)
-      window.setTimeout(() => nextQuestion(index + 1, nextFirstTry), 750)
+      if (!question.explain) window.setTimeout(() => nextQuestion(index + 1, nextFirstTry), 750)
       return
     }
 
@@ -158,7 +197,7 @@ export function QuizGame({
 
     if (nextTries >= 3) {
       setFeedback('reveal')
-      window.setTimeout(() => nextQuestion(index + 1, firstTry), 1300)
+      if (!question.explain) window.setTimeout(() => nextQuestion(index + 1, firstTry), 1300)
       return
     }
     setFeedback('bad')
@@ -199,13 +238,14 @@ export function QuizGame({
   const promoted = phase === 'result' && !reviewing && !eased ? nextSkill(gameId, roundSkill) : null
   const willPromote = Boolean(promoted && firstTry >= 8)
 
+  const done = feedback === 'ok' || feedback === 'reveal'
   const feedbackLine = (
     <div
       className={`feedback ${feedback === 'ok' ? 'ok' : ''} ${feedback === 'bad' || feedback === 'reveal' ? 'bad' : ''}`}
     >
       {feedback === 'ok' && (tries === 0 ? '答啱喇！⭐' : '答啱喇！')}
       {feedback === 'bad' && '差少少，再諗諗！'}
-      {feedback === 'reveal' && `呢題答案係 ${question.answer}`}
+      {feedback === 'reveal' && `呢題答案係 ${question.answerText ?? question.answer}`}
     </div>
   )
 
@@ -286,14 +326,7 @@ export function QuizGame({
               <button
                 type="button"
                 className="speak-btn"
-                onClick={() => {
-                  if (!window.speechSynthesis || !question.speak) return
-                  window.speechSynthesis.cancel()
-                  const utter = new SpeechSynthesisUtterance(question.speak)
-                  utter.lang = question.speakLang ?? 'zh-HK'
-                  utter.rate = 0.85
-                  window.speechSynthesis.speak(utter)
-                }}
+                onClick={() => speak(question.speak!, question.speakLang)}
               >
                 <IconSprite kind="icon-sound" size={18} /> 讀出嚟
               </button>
@@ -397,17 +430,64 @@ export function QuizGame({
             <div
               className={`choice-list ${question.choices?.every((c) => c.length <= 2) ? 'two-col' : ''}`}
             >
-              {question.choices?.map((choice) => (
-                <button
-                  key={choice}
-                  type="button"
-                  className={`choice-btn ${choice.length <= 2 ? 'han' : ''}`}
-                  disabled={feedback === 'ok' || feedback === 'reveal'}
-                  onClick={() => check(choice)}
-                >
-                  {choice}
-                </button>
-              ))}
+              {question.choices?.map((choice) => {
+                const button = (
+                  <button
+                    key={choice}
+                    type="button"
+                    className={`choice-btn ${choice.length <= 2 ? 'han' : ''}`}
+                    disabled={feedback === 'ok' || feedback === 'reveal'}
+                    onClick={() => check(choice)}
+                  >
+                    {choice}
+                  </button>
+                )
+                if (!question.choiceSpeak) return button
+                return (
+                  <div key={choice} className="choice-pair">
+                    {button}
+                    <button
+                      type="button"
+                      className="choice-speak"
+                      aria-label={`讀出「${choice}」`}
+                      onClick={() => speak(choice)}
+                    >
+                      <IconSprite kind="icon-sound" size={22} />
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {question.input === 'order' && question.tiles && (
+            <TileOrder
+              key={`${index}-${question.answer}`}
+              tiles={question.tiles}
+              preview={question.preview}
+              need={String(question.answer).split(ORDER_JOIN).length}
+              disabled={done}
+              onSubmit={check}
+            />
+          )}
+
+          {question.input === 'find' && question.grid && (
+            <FindGrid
+              key={`${index}-${question.grid.join('')}`}
+              cells={question.grid}
+              answer={String(question.answer)}
+              revealed={feedback === 'reveal'}
+              disabled={done}
+              onSubmit={check}
+            />
+          )}
+
+          {done && question.explain && (
+            <div className="explain" ref={explainRef}>
+              <p>{question.explain}</p>
+              <button type="button" className="primary" onClick={() => nextQuestion(index + 1, firstTry)}>
+                {index + 1 >= roundSize ? '睇成績' : '下一題'}
+              </button>
             </div>
           )}
         </>
@@ -427,7 +507,7 @@ export function QuizGame({
           )}
           <div className="actions">
             <button type="button" className="ghost" onClick={onBack}>
-              返主頁
+              {backLabel}
             </button>
             <button type="button" className="primary" style={{ marginTop: 0 }} onClick={start}>
               再嚟一局

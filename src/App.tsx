@@ -15,10 +15,15 @@ import { makeEnglish } from './lib/english'
 import { makeShapes } from './lib/shapes'
 import { addMissed, removeMissed } from './lib/missed'
 import { sanitizePlayerName } from './lib/playerName'
-import { canEase, nextSkill, shouldPromote, stepSkill } from './lib/skill'
+import { LiteracyHub } from './games/LiteracyHub'
+import { WriteGame } from './games/WriteGame'
+import { literacyGame } from './lib/literacy'
+import { QUIZ_TITLES, canEase, nextSkill, shouldPromote, stepSkill } from './lib/skill'
 import { normalizeGarden, tickGarden } from './lib/garden'
 import { loadStats, saveStats } from './lib/storage'
 import { unlockAudio } from './lib/audio'
+
+const QUIZ_IDS = Object.keys(QUIZ_TITLES) as QuizGameId[]
 
 function localDay(offset = 0): string {
   const d = new Date()
@@ -195,8 +200,22 @@ export default function App() {
     setScreen('garden')
   }
 
+  function toggleReadingAid() {
+    commit((prev) => ({ ...prev, readingAid: !prev.readingAid }))
+  }
+
+  function finishWriting() {
+    commit((prev) => ({
+      ...prev,
+      stars: prev.stars + 1,
+      writing: { chars: prev.writing.chars + 1 },
+    }))
+  }
+
+  const literacy = literacyGame(screen)
+
   return (
-    <div className="app">
+    <div className={`app ${stats.readingAid ? 'reading-aid' : ''}`}>
       {screen === 'home' && (
         <Home
           stats={stats}
@@ -207,25 +226,63 @@ export default function App() {
           onGarden={openGarden}
           onSkill={() => setScreen('skill')}
           onReview={() => setScreen('review')}
+          onLiteracy={() => setScreen('literacy')}
           onToggleMute={() => commit((prev) => ({ ...prev, muted: !prev.muted }))}
         />
       )}
 
       {screen === 'skill' && (
         <SkillSettings
-          skills={{
-            addsub: stats.addsub.skill,
-            muldiv: stats.muldiv.skill,
-            olympiad: stats.olympiad.skill,
-            readchar: stats.readchar.skill,
-            vocab: stats.vocab.skill,
-            english: stats.english.skill,
-            shapes: stats.shapes.skill,
-          }}
+          skills={Object.fromEntries(QUIZ_IDS.map((id) => [id, stats[id].skill])) as Record<QuizGameId, Difficulty>}
+          readingAid={stats.readingAid}
+          onReadingAid={toggleReadingAid}
           playerName={stats.playerName}
           onName={renamePlayer}
           onStep={changeSkill}
           onClose={() => setScreen('home')}
+        />
+      )}
+
+      {screen === 'literacy' && (
+        <LiteracyHub
+          stats={stats}
+          onPlay={(id) => {
+            unlockAudio()
+            setScreen(id)
+          }}
+          onReadingAid={toggleReadingAid}
+          onBack={() => setScreen('home')}
+        />
+      )}
+
+      {literacy && (
+        <QuizGame
+          key={literacy.id}
+          gameId={literacy.id}
+          title={literacy.title}
+          tone={literacy.tone}
+          hints={literacy.hints}
+          skill={stats[literacy.id].skill}
+          muted={stats.muted}
+          canEase={canEase(literacy.id, stats[literacy.id].skill)}
+          playerName={stats.playerName}
+          autoRead={stats.readingAid}
+          backLabel="返加油站"
+          makeQuestion={literacy.make}
+          onBack={() => setScreen('literacy')}
+          onEase={() => changeSkill(literacy.id, -1)}
+          onMissed={(question) => recordMissed(literacy.id, question)}
+          onFirstTryCorrect={() => firstTryCorrect(literacy.id)}
+          onFinish={(score, info) => finishRound(literacy.id, score, info)}
+        />
+      )}
+
+      {screen === 'write' && (
+        <WriteGame
+          muted={stats.muted}
+          playerName={stats.playerName}
+          onBack={() => setScreen('literacy')}
+          onChar={finishWriting}
         />
       )}
 
@@ -239,6 +296,7 @@ export default function App() {
           muted={stats.muted}
           canEase={canEase('addsub', stats.addsub.skill)}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={makeAddSub}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('addsub', -1)}
@@ -258,6 +316,7 @@ export default function App() {
           muted={stats.muted}
           canEase={canEase('muldiv', stats.muldiv.skill)}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={makeMulDiv}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('muldiv', -1)}
@@ -277,6 +336,7 @@ export default function App() {
           muted={stats.muted}
           canEase={canEase('olympiad', stats.olympiad.skill)}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={(difficulty) => makeOlympiad(difficulty, stats.playerName)}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('olympiad', -1)}
@@ -296,6 +356,7 @@ export default function App() {
           muted={stats.muted}
           canEase={canEase('readchar', stats.readchar.skill)}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={makeReadChar}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('readchar', -1)}
@@ -315,6 +376,7 @@ export default function App() {
           muted={stats.muted}
           canEase={canEase('vocab', stats.vocab.skill)}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={makeVocab}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('vocab', -1)}
@@ -334,6 +396,7 @@ export default function App() {
           muted={stats.muted}
           canEase={canEase('english', stats.english.skill)}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={makeEnglish}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('english', -1)}
@@ -353,6 +416,7 @@ export default function App() {
           muted={stats.muted}
           canEase={canEase('shapes', stats.shapes.skill)}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={makeShapes}
           onBack={() => setScreen('home')}
           onEase={() => changeSkill('shapes', -1)}
@@ -402,6 +466,7 @@ export default function App() {
           muted={stats.muted}
           canEase={false}
           playerName={stats.playerName}
+          autoRead={stats.readingAid}
           makeQuestion={() => stats.missed[0]?.question ?? makeAddSub('easy')}
           reviewQueue={stats.missed}
           onBack={() => setScreen('home')}
