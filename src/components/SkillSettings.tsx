@@ -4,18 +4,21 @@ import { DIFFICULTY_LABEL } from '../types'
 import { PLAYER_NAME_MAX, sanitizePlayerName } from '../lib/playerName'
 import { QUIZ_TITLES, canEase, maxSkill, nextSkill } from '../lib/skill'
 import { IconSprite } from './IconSprite'
+import { ReadingAidToggle } from './ReadingAidToggle'
 
-const GAMES: QuizGameId[] = ['addsub', 'muldiv', 'olympiad', 'readchar', 'vocab', 'english', 'shapes']
+const GAMES = Object.keys(QUIZ_TITLES) as QuizGameId[]
 
 type Props = {
   skills: Record<QuizGameId, Difficulty>
   playerName: string
+  readingAid: boolean
+  onReadingAid: () => void
   onName: (name: string) => void
   onStep: (game: QuizGameId, delta: number) => void
   onClose: () => void
 }
 
-export function SkillSettings({ skills, playerName, onName, onStep, onClose }: Props) {
+export function SkillSettings({ skills, playerName, readingAid, onReadingAid, onName, onStep, onClose }: Props) {
   const [draft, setDraft] = useState(playerName)
 
   useEffect(() => {
@@ -68,6 +71,7 @@ export function SkillSettings({ skills, playerName, onName, onStep, onClose }: P
           }}
         />
       </label>
+      <ReadingAidToggle on={readingAid} onToggle={onReadingAid} />
       <p className="prompt">
         一局 10 題入面，有 8 題第一次就答啱，就會自動升一級。太難可以喺度調返容易啲。
       </p>

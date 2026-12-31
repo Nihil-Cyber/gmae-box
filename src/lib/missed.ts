@@ -1,11 +1,12 @@
 import type { Difficulty, MissedQuestion, Question, QuizGameId } from '../types'
+import { QUIZ_TITLES } from './skill'
 
 export const MAX_MISSED = 30
 export type MissedItem = MissedQuestion
 
-const GAMES: QuizGameId[] = ['addsub', 'muldiv', 'olympiad', 'readchar', 'vocab', 'english', 'shapes']
+const GAMES = Object.keys(QUIZ_TITLES) as QuizGameId[]
 const SKILLS: Difficulty[] = ['easy', 'medium', 'hard', 'expert']
-const INPUTS = ['number', 'compare', 'choice', 'same'] as const
+const INPUTS = ['number', 'compare', 'choice', 'same', 'order', 'find'] as const
 
 export function missedKey(game: QuizGameId, question: Question): string {
   return [game, question.prompt, question.expression ?? '', String(question.answer)].join('\u0001')
@@ -38,7 +39,9 @@ function isQuestion(value: unknown): value is Question {
   return (
     typeof q.prompt === 'string' &&
     (typeof q.answer === 'number' || typeof q.answer === 'string') &&
-    INPUTS.includes(q.input as (typeof INPUTS)[number])
+    INPUTS.includes(q.input as (typeof INPUTS)[number]) &&
+    (q.input !== 'order' || Array.isArray(q.tiles)) &&
+    (q.input !== 'find' || Array.isArray(q.grid))
   )
 }
 

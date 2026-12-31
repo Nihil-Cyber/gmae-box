@@ -92,10 +92,11 @@ type Props = {
   onGarden: () => void
   onSkill: () => void
   onReview: () => void
+  onLiteracy: () => void
   onToggleMute: () => void
 }
 
-export function Home({ stats, onPlay, onGarden, onSkill, onReview, onToggleMute }: Props) {
+export function Home({ stats, onPlay, onGarden, onSkill, onReview, onLiteracy, onToggleMute }: Props) {
   const petHint = stats.garden.placedPets.length > 0 || stats.garden.activePet
     ? '寵物喺度等你摸一摸'
     : '用星星領養寵物、換裝飾'
@@ -154,6 +155,19 @@ export function Home({ stats, onPlay, onGarden, onSkill, onReview, onToggleMute 
           <div className="meta">{stats.missed.length} 題</div>
         </button>
       )}
+
+      <button type="button" className="game-card indigo wide" onClick={onLiteracy}>
+        <div>
+          <div className="card-icon">
+            <span className="han-badge" aria-hidden="true">
+              讀
+            </span>
+          </div>
+          <h2>讀寫加油站</h2>
+          <p>部件、讀音、詞語、句子、記憶同寫字</p>
+        </div>
+        <div className="meta">7 款練習</div>
+      </button>
 
       <div className="game-grid">
         {GAMES.map((game) => {

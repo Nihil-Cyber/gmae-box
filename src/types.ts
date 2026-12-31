@@ -1,6 +1,8 @@
 export type BasicDifficulty = 'easy' | 'medium' | 'hard'
 export type Difficulty = BasicDifficulty | 'expert'
+export type LiteracyGameId = 'radical' | 'morph' | 'sound' | 'sentence' | 'find' | 'memory'
 export type QuizGameId =
+  | LiteracyGameId
   | 'addsub'
   | 'muldiv'
   | 'olympiad'
@@ -9,7 +11,7 @@ export type QuizGameId =
   | 'english'
   | 'shapes'
 export type GameId = QuizGameId | 'sudoku' | 'smartSudoku' | 'tents'
-export type Screen = 'home' | GameId | 'garden' | 'skill' | 'review'
+export type Screen = 'home' | GameId | 'garden' | 'skill' | 'review' | 'literacy' | 'write'
 export type Tone = 'mint' | 'coral' | 'grape' | 'sky' | 'rose' | 'amber' | 'peach' | 'teal'
 
 export type ShapeKind =
@@ -42,6 +44,12 @@ export type ColumnProblem = {
   op: ColumnOp
 }
 
+export type OrderTile = {
+  id: string
+  text: string
+  picture?: string
+}
+
 export type Question = {
   prompt: string
   expression?: string
@@ -49,7 +57,21 @@ export type Question = {
   figures?: [ShapeFigure, ShapeFigure]
   column?: ColumnProblem
   answer: number | string
-  input: 'number' | 'compare' | 'choice' | 'same'
+  input: 'number' | 'compare' | 'choice' | 'same' | 'order' | 'find'
+  /** order：可以揀嘅詞卡／圖卡；答案係 id 用「|」連埋。 */
+  tiles?: OrderTile[]
+  /** order：開始前俾小朋友先記住嘅次序。 */
+  preview?: OrderTile[]
+  /** order：其他一樣通順嘅次序。 */
+  accept?: string[]
+  /** find：成個字格。 */
+  grid?: string[]
+  /** 畀人睇嘅答案，原本答案係代號時用。 */
+  answerText?: string
+  /** 答完先顯示嘅講解；有講解就等小朋友自己撳下一題。 */
+  explain?: string
+  /** 每個選項旁邊加讀音掣。 */
+  choiceSpeak?: boolean
   choices?: string[]
   speak?: string
   speakLang?: 'zh-HK' | 'en-US'
@@ -100,6 +122,14 @@ export type Stats = {
   vocab: QuizStat
   english: QuizStat
   shapes: QuizStat
+  radical: QuizStat
+  morph: QuizStat
+  sound: QuizStat
+  sentence: QuizStat
+  find: QuizStat
+  memory: QuizStat
+  writing: { chars: number }
+  readingAid: boolean
   sudoku: { wins: number }
   tents: { wins: number }
   smartSudoku: SmartSudokuProgress
