@@ -13,6 +13,7 @@ import {
   type TentsLevel,
 } from '../lib/tents'
 import { playCorrect, playTap, playWin, playWrong, unlockAudio } from '../lib/audio'
+import { BuddyScene } from '../components/Buddy'
 import { Confetti } from '../components/Confetti'
 import { DifficultyPicker } from '../components/DifficultyPicker'
 import { IconSprite, StarMark } from '../components/IconSprite'
@@ -32,23 +33,44 @@ function starBonus(difficulty: BasicDifficulty): number {
 function TreeMark() {
   return (
     <svg viewBox="0 0 64 64" className="tents-mark" aria-hidden="true">
-      <ellipse cx="32" cy="58" rx="14" ry="4" fill="#2B2118" opacity="0.18" />
-      <rect x="28" y="38" width="8" height="16" rx="2" fill="#9C6B45" />
-      <circle cx="32" cy="28" r="16" fill="#2F7A4A" />
-      <circle cx="32" cy="24" r="16" fill="#4DAA68" />
-      <ellipse cx="24" cy="18" rx="6" ry="3" fill="#FFFFFF" opacity="0.35" transform="rotate(-30 24 18)" />
+      <ellipse cx="32" cy="59" rx="16" ry="4" fill="#2B2118" opacity="0.18" />
+      <rect x="27" y="42" width="10" height="17" rx="3" fill="#9C6B45" />
+      <g fill="#2F7A4A">
+        <circle cx="19" cy="34" r="13" />
+        <circle cx="45" cy="34" r="13" />
+        <circle cx="32" cy="24" r="17" />
+      </g>
+      <g fill="#6CCB7E">
+        <circle cx="19" cy="31" r="13" />
+        <circle cx="45" cy="31" r="13" />
+        <circle cx="32" cy="21" r="17" />
+        <ellipse cx="32" cy="35" rx="18" ry="9" />
+      </g>
+      <ellipse cx="24" cy="11" rx="6" ry="3" fill="#FFFFFF" opacity="0.45" transform="rotate(-30 24 11)" />
+      <g fill="#2B2118">
+        <ellipse cx="25" cy="28" rx="2.4" ry="3.2" />
+        <ellipse cx="39" cy="28" rx="2.4" ry="3.2" />
+      </g>
+      <path d="M28.5 33 Q32 37 35.5 33" stroke="#2B2118" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <ellipse cx="19" cy="33" rx="3" ry="2" fill="#F29A7A" opacity="0.8" />
+      <ellipse cx="45" cy="33" rx="3" ry="2" fill="#F29A7A" opacity="0.8" />
     </svg>
   )
 }
 
 function TentMark() {
   return (
-    <svg viewBox="0 0 64 64" className="tents-mark" aria-hidden="true">
-      <ellipse cx="32" cy="56" rx="16" ry="4" fill="#2B2118" opacity="0.16" />
-      <path d="M10 50 L32 14 L54 50 Z" fill="#C97A2A" />
-      <path d="M10 50 L32 18 L54 50 Z" fill="#F2B04A" />
-      <path d="M32 20 V50" stroke="#C97A2A" strokeWidth="3" strokeLinecap="round" />
-      <path d="M22 50 Q32 40 42 50" fill="#E89A3A" />
+    <svg viewBox="0 0 64 64" className="tents-mark pop" aria-hidden="true">
+      <ellipse cx="32" cy="57" rx="27" ry="4" fill="#2B2118" opacity="0.16" />
+      <path d="M32 14 V4" stroke="#7A5A3E" strokeWidth="3" strokeLinecap="round" />
+      <path d="M33 3 L46 7.5 L33 12 Z" fill="#2B78B5" />
+      <path d="M6 54 L32 13 L58 54 Z" fill="#E24C3B" stroke="#E24C3B" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M32 13 L20 54 H44 Z" fill="#FFFDF8" />
+      <path d="M32 26 L23 54 H41 Z" fill="#5A3A28" />
+      <circle cx="32" cy="46" r="7.5" fill="#F7C948" />
+      <circle cx="29.2" cy="45" r="1.3" fill="#2B2118" />
+      <circle cx="34.8" cy="45" r="1.3" fill="#2B2118" />
+      <path d="M30.6 47.6 H33.4 L32 49.8 Z" fill="#E8783E" />
     </svg>
   )
 }
@@ -154,6 +176,7 @@ export function TentsGame({ muted, playerName, onBack, onWin }: Props) {
 
       {phase === 'setup' && (
         <>
+          <BuddyScene game="tents" />
           <p className="prompt">一棵樹配一個帳幕。帳幕可以係 1 格或者 2 格，但彼此唔可以挨住（連斜角都不得）。每行每列嘅格數要啱燈號。</p>
           <DifficultyPicker value={difficulty} onChange={setDifficulty} hints={HINTS} />
           <button type="button" className="primary" onClick={() => deal()}>
@@ -236,6 +259,7 @@ export function TentsGame({ muted, playerName, onBack, onWin }: Props) {
 
           {phase === 'win' && (
             <div className="result" style={{ marginTop: 18, width: '100%' }}>
+              <BuddyScene game="tents" won line="多謝你陪我玩！" />
               <h2>營地租滿喇！好叻啊 {playerName}！</h2>
               <p className="big">
                 <StarMark size={28} /> +{starBonus(difficulty)}

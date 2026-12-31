@@ -796,8 +796,8 @@ button {
 }
 
 .figure-tile svg {
-  width: 78%;
-  height: 78%;
+  width: 86%;
+  height: 86%;
 }
 
 .same-row {
@@ -1175,7 +1175,7 @@ button {
 .tents-wrap {
   display: grid;
   justify-items: center;
-  width: min(96vw, 420px);
+  width: min(100%, 420px);
   margin: 0 auto;
 }
 
@@ -1230,8 +1230,8 @@ button {
 }
 
 .tents-cell.tent {
-  background: #f2b04a;
-  box-shadow: inset 0 -4px 0 #c97a2a;
+  background: #ffe08a;
+  box-shadow: inset 0 -4px 0 #e0a92e;
 }
 
 .tents-cell.bad {
@@ -1239,8 +1239,8 @@ button {
 }
 
 .tents-mark {
-  width: 78%;
-  height: 78%;
+  width: 90%;
+  height: 90%;
 }
 
 .game-card.grass {
