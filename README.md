@@ -51,6 +51,7 @@ npm run dev
 瀏覽器打開終端機顯示嘅位址（本機通常係 `http://localhost:5173/`）。同一 Wi-Fi 下，平板或手機可以用 Network 位址開啟。
 
 ```bash
+npm run check    # 跑 lint 同測試（開 PR 同發布前都會自動跑）
 npm run build    # 產出靜態檔，方便之後部署
 npm run preview  # 預覽正式版
 npm run deploy   # 編譯並上傳到 Cloudflare Workers
