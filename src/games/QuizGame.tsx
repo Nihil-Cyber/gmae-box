@@ -199,6 +199,16 @@ export function QuizGame({
   const promoted = phase === 'result' && !reviewing && !eased ? nextSkill(gameId, roundSkill) : null
   const willPromote = Boolean(promoted && firstTry >= 8)
 
+  const feedbackLine = (
+    <div
+      className={`feedback ${feedback === 'ok' ? 'ok' : ''} ${feedback === 'bad' || feedback === 'reveal' ? 'bad' : ''}`}
+    >
+      {feedback === 'ok' && (tries === 0 ? '答啱喇！⭐' : '答啱喇！')}
+      {feedback === 'bad' && '差少少，再諗諗！'}
+      {feedback === 'reveal' && `呢題答案係 ${question.answer}`}
+    </div>
+  )
+
   return (
     <section>
       <Confetti show={celebrate} />
@@ -251,24 +261,27 @@ export function QuizGame({
               style={{ width: `${((index + 1) / Math.max(1, roundSize)) * 100}%` }}
             />
           </div>
-          <p className="rules">
-            {DIFFICULTY_LABEL[roundSkill]} · 第 {index + 1} / {roundSize} 題
-          </p>
-          {canEase && !reviewing && (
-            <button
-              type="button"
-              className="ease-btn"
-              disabled={feedback === 'ok' || feedback === 'reveal'}
-              onClick={() => {
-                setEased(true)
-                onEase()
-              }}
-            >
-              太難？調返容易啲
-            </button>
-          )}
-          <div className={`question-card ${shake ? 'shake' : ''}`}>
-            <p className="prompt">{question.prompt}</p>
+          <div className="play-meta">
+            <p className="rules">
+              {DIFFICULTY_LABEL[roundSkill]} · 第 {index + 1} / {roundSize} 題
+            </p>
+            {canEase && !reviewing && (
+              <button
+                type="button"
+                className="ease-btn"
+                disabled={feedback === 'ok' || feedback === 'reveal'}
+                onClick={() => {
+                  setEased(true)
+                  onEase()
+                }}
+              >
+                太難？調返容易啲
+              </button>
+            )}
+          </div>
+          <div className={`question-card ${question.column ? 'has-column' : ''} ${shake ? 'shake' : ''}`}>
+            {/* 直式題好高，對錯回饋借用題目嗰行，唔使捲落去先見到。 */}
+            {question.column && feedback ? feedbackLine : <p className="prompt">{question.prompt}</p>}
             {question.speak && (
               <button
                 type="button"
@@ -322,13 +335,7 @@ export function QuizGame({
             {question.input === 'number' && !question.column && (
               <div className={`answer-box ${input ? '' : 'caret'}`}>{input}</div>
             )}
-            <div
-              className={`feedback ${feedback === 'ok' ? 'ok' : ''} ${feedback === 'bad' || feedback === 'reveal' ? 'bad' : ''}`}
-            >
-              {feedback === 'ok' && (tries === 0 ? '答啱喇！⭐' : '答啱喇！')}
-              {feedback === 'bad' && '差少少，再諗諗！'}
-              {feedback === 'reveal' && `呢題答案係 ${question.answer}`}
-            </div>
+            {!question.column && feedbackLine}
           </div>
 
           {question.input === 'number' && !question.column && (
