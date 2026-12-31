@@ -13,6 +13,14 @@ export type IconKind =
   | 'home-vocab'
   | 'home-tents'
   | 'home-english'
+  | 'home-literacy'
+  | 'lit-radical'
+  | 'lit-morph'
+  | 'lit-sound'
+  | 'lit-sentence'
+  | 'lit-find'
+  | 'lit-memory'
+  | 'lit-write'
   | 'icon-star'
   | 'icon-sound'
   | 'icon-mute'
@@ -36,6 +44,14 @@ const VIEW: Record<IconKind, string> = {
   'home-vocab': '0 0 256 256',
   'home-tents': '0 0 256 256',
   'home-english': '0 0 256 256',
+  'home-literacy': '0 0 256 256',
+  'lit-radical': '0 0 256 256',
+  'lit-morph': '0 0 256 256',
+  'lit-sound': '0 0 256 256',
+  'lit-sentence': '0 0 256 256',
+  'lit-find': '0 0 256 256',
+  'lit-memory': '0 0 256 256',
+  'lit-write': '0 0 256 256',
   'icon-star': '0 0 128 128',
   'icon-sound': '0 0 128 128',
   'icon-mute': '0 0 128 128',
@@ -60,6 +76,14 @@ const DEFAULT_SIZE: Record<IconKind, number> = {
   'home-vocab': 56,
   'home-tents': 56,
   'home-english': 56,
+  'home-literacy': 56,
+  'lit-radical': 56,
+  'lit-morph': 56,
+  'lit-sound': 56,
+  'lit-sentence': 56,
+  'lit-find': 56,
+  'lit-memory': 56,
+  'lit-write': 56,
   'icon-star': 28,
   'icon-sound': 28,
   'icon-mute': 28,
@@ -215,6 +239,141 @@ const DRAW: Record<Exclude<IconKind, 'icon-cookie'>, JSX.Element> = {
       <rect x="164" y="114" width="70" height="78" rx="16" fill="#C98A2E" />
       <rect x="164" y="108" width="70" height="78" rx="16" fill="#F2B04A" />
       <path d="M216 132 Q206 124 196 126 Q182 130 182 148 Q182 166 196 168 Q206 170 216 162" stroke="#FFFDF8" strokeWidth="9" fill="none" strokeLinecap="round" />
+    </>
+  ),
+  'home-literacy': (
+    <>
+      <ellipse cx="128" cy="230" rx="100" ry="10" fill="#2B2118" opacity="0.13" />
+      <path d="M156 186 H186 Q212 186 212 160 V136" stroke="#2B2118" strokeWidth="11" fill="none" strokeLinecap="round" />
+      <path d="M196 78 L212 40 L228 78 Z" fill="#F4D3A8" stroke="#F4D3A8" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M206 54 L212 40 L218 54 Z" fill="#2B2118" stroke="#2B2118" strokeWidth="4" strokeLinejoin="round" />
+      <rect x="194" y="76" width="36" height="62" rx="8" fill="#F7C948" />
+      <rect x="218" y="76" width="12" height="62" rx="6" fill="#E0A92E" />
+      <rect x="194" y="126" width="36" height="18" rx="7" fill="#F08A9E" />
+      <rect x="40" y="208" width="140" height="20" rx="10" fill="#E2D2B8" />
+      <rect x="40" y="202" width="140" height="20" rx="10" fill="#FFFDF8" />
+      <rect x="52" y="34" width="116" height="180" rx="26" fill="#B93A2C" />
+      <rect x="52" y="26" width="116" height="180" rx="26" fill="#E24C3B" />
+      <rect x="68" y="36" width="34" height="8" rx="4" fill="#FFFFFF" opacity="0.4" />
+      <path d="M66 68 Q90 56 110 70 Q130 56 154 68 V128 Q130 116 110 130 Q90 116 66 128 Z" fill="#E2D2B8" transform="translate(0 6)" />
+      <path d="M66 68 Q90 56 110 70 Q130 56 154 68 V128 Q130 116 110 130 Q90 116 66 128 Z" fill="#FFFDF8" />
+      <path d="M110 72 V128" stroke="#E2D2B8" strokeWidth="5" strokeLinecap="round" />
+      <path d="M78 84 Q88 80 98 84 M78 102 Q88 98 98 102 M122 84 Q132 80 142 84 M122 102 Q132 98 142 102" stroke="#2B78B5" strokeWidth="7" fill="none" strokeLinecap="round" />
+      <path d="M110 148 L116 161 L130 163 L120 172 L122 186 L110 179 L98 186 L100 172 L90 163 L104 161 Z" fill="#F7C948" stroke="#F7C948" strokeWidth="5" strokeLinejoin="round" />
+    </>
+  ),
+  'lit-radical': (
+    <>
+      <ellipse cx="128" cy="222" rx="104" ry="10" fill="#2B2118" opacity="0.13" />
+      <g transform="translate(0 9)" fill="#B93A2C"><rect x="14" y="62" width="102" height="136" rx="22" /><circle cx="120" cy="130" r="17" /></g>
+      <g fill="#E24C3B"><rect x="14" y="62" width="102" height="136" rx="22" /><circle cx="120" cy="130" r="17" /></g>
+      <rect x="28" y="72" width="28" height="7" rx="3.5" fill="#FFFFFF" opacity="0.4" />
+      <path d="M44 94 H86 V168 H44 Z M44 131 H86" stroke="#FFFDF8" strokeWidth="13" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="rotate(7 196 114) translate(0 -14)">
+        <path d="M166 62 H222 Q244 62 244 84 V176 Q244 198 222 198 H166 Q144 198 144 176 V149 A19 19 0 0 0 144 111 V84 Q144 62 166 62 Z" fill="#1F5A8A" transform="translate(0 9)" />
+        <path d="M166 62 H222 Q244 62 244 84 V176 Q244 198 222 198 H166 Q144 198 144 176 V149 A19 19 0 0 0 144 111 V84 Q144 62 166 62 Z" fill="#2B78B5" />
+        <rect x="160" y="72" width="28" height="7" rx="3.5" fill="#FFFFFF" opacity="0.4" />
+        <path d="M184 94 H222 V160 Q222 172 210 169 M184 94 V140 Q184 160 172 170 M184 118 H222 M184 142 H222" stroke="#FFFDF8" strokeWidth="12" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </>
+  ),
+  'lit-morph': (
+    <>
+      <ellipse cx="128" cy="230" rx="106" ry="10" fill="#2B2118" opacity="0.13" />
+      <g fill="#B93A2C"><rect x="40" y="112" width="26" height="22" rx="7" /><rect x="84" y="112" width="26" height="22" rx="7" /><rect x="24" y="130" width="102" height="96" rx="18" /></g>
+      <rect x="24" y="122" width="102" height="96" rx="18" fill="#E24C3B" />
+      <g fill="#1F5A8A"><rect x="146" y="112" width="26" height="22" rx="7" /><rect x="190" y="112" width="26" height="22" rx="7" /><rect x="130" y="130" width="102" height="96" rx="18" /></g>
+      <rect x="130" y="122" width="102" height="96" rx="18" fill="#2B78B5" />
+      <path d="M50 154 L56 168 M100 152 L92 167 M75 140 Q76 176 48 200 M76 172 Q84 190 102 200" stroke="#FFFDF8" strokeWidth="12" fill="none" strokeLinecap="round" />
+      <path d="M181 142 V196 M154 162 V196 H208 V162" stroke="#FFFDF8" strokeWidth="12" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="rotate(-9 128 62)">
+        <g fill="#2F7A4A"><rect x="94" y="4" width="26" height="22" rx="7" /><rect x="138" y="4" width="26" height="22" rx="7" /><rect x="78" y="22" width="102" height="86" rx="18" /></g>
+        <rect x="78" y="14" width="102" height="86" rx="18" fill="#4DAA68" />
+        <rect x="106" y="36" width="46" height="42" fill="none" stroke="#FFFDF8" strokeWidth="12" strokeLinejoin="round" />
+      </g>
+    </>
+  ),
+  'lit-sound': (
+    <>
+      <ellipse cx="112" cy="232" rx="82" ry="10" fill="#2B2118" opacity="0.13" />
+      <g fill="#E2D2B8" transform="translate(0 8)"><ellipse cx="78" cy="72" rx="25" ry="60" transform="rotate(-10 78 72)" /><ellipse cx="146" cy="72" rx="25" ry="60" transform="rotate(14 146 72)" /><ellipse cx="110" cy="162" rx="76" ry="60" /></g>
+      <g fill="#FFFDF8"><ellipse cx="78" cy="72" rx="25" ry="60" transform="rotate(-10 78 72)" /><ellipse cx="146" cy="72" rx="25" ry="60" transform="rotate(14 146 72)" /><ellipse cx="110" cy="162" rx="76" ry="60" /></g>
+      <ellipse cx="78" cy="72" rx="12" ry="42" fill="#F08A9E" transform="rotate(-10 78 72)" />
+      <ellipse cx="146" cy="72" rx="12" ry="42" fill="#F08A9E" transform="rotate(14 146 72)" />
+      <ellipse cx="80" cy="156" rx="9" ry="12" fill="#2B2118" /><circle cx="83" cy="151" r="3.6" fill="#FFFFFF" />
+      <ellipse cx="140" cy="156" rx="9" ry="12" fill="#2B2118" /><circle cx="143" cy="151" r="3.6" fill="#FFFFFF" />
+      <ellipse cx="60" cy="180" rx="13" ry="8" fill="#F29A7A" opacity="0.65" /><ellipse cx="160" cy="180" rx="13" ry="8" fill="#F29A7A" opacity="0.65" />
+      <path d="M103 172 H117 L110 180 Z" fill="#E8783E" stroke="#E8783E" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M96 192 Q104 200 110 190 Q116 200 124 192" stroke="#2B2118" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M200 48 Q216 72 204 98 M224 30 Q250 72 228 116" stroke="#F7C948" strokeWidth="13" fill="none" strokeLinecap="round" />
+    </>
+  ),
+  'lit-sentence': (
+    <>
+      <ellipse cx="128" cy="218" rx="120" ry="10" fill="#2B2118" opacity="0.13" />
+      <path d="M88 180 H230" stroke="#3F3366" strokeWidth="12" strokeLinecap="round" />
+      <circle cx="42" cy="66" r="13" fill="#FFFDF8" opacity="0.9" /><circle cx="64" cy="44" r="17" fill="#FFFDF8" opacity="0.9" />
+      <rect x="28" y="88" width="22" height="44" rx="7" fill="#F7C948" />
+      <rect x="10" y="122" width="88" height="74" rx="18" fill="#1F5A8A" />
+      <rect x="54" y="78" width="46" height="118" rx="12" fill="#1F5A8A" />
+      <rect x="10" y="116" width="88" height="70" rx="18" fill="#2B78B5" />
+      <rect x="54" y="78" width="46" height="108" rx="12" fill="#2B78B5" />
+      <rect x="48" y="70" width="58" height="16" rx="8" fill="#F7C948" />
+      <rect x="64" y="96" width="26" height="28" rx="7" fill="#DDF0E6" />
+      <circle cx="26" cy="140" r="8" fill="#F7C948" />
+      <rect x="116" y="96" width="50" height="60" rx="11" fill="#FFFDF8" /><path d="M129 112 H153 M129 128 H145" stroke="#2B2118" strokeWidth="8" strokeLinecap="round" />
+      <rect x="110" y="146" width="62" height="46" rx="12" fill="#2F7A4A" /><rect x="110" y="140" width="62" height="46" rx="12" fill="#4DAA68" />
+      <rect x="190" y="96" width="50" height="60" rx="11" fill="#FFFDF8" /><circle cx="215" cy="120" r="9.5" fill="none" stroke="#2B2118" strokeWidth="7" />
+      <rect x="184" y="146" width="62" height="46" rx="12" fill="#3F3366" /><rect x="184" y="140" width="62" height="46" rx="12" fill="#5A4A8A" />
+      <g fill="#2B2118"><circle cx="34" cy="194" r="17" /><circle cx="78" cy="194" r="17" /><circle cx="126" cy="196" r="14" /><circle cx="156" cy="196" r="14" /><circle cx="200" cy="196" r="14" /><circle cx="230" cy="196" r="14" /></g>
+      <g fill="#F4D3A8"><circle cx="34" cy="194" r="7" /><circle cx="78" cy="194" r="7" /><circle cx="126" cy="196" r="5.5" /><circle cx="156" cy="196" r="5.5" /><circle cx="200" cy="196" r="5.5" /><circle cx="230" cy="196" r="5.5" /></g>
+    </>
+  ),
+  'lit-find': (
+    <>
+      <ellipse cx="128" cy="236" rx="92" ry="9" fill="#2B2118" opacity="0.13" />
+      <path d="M170 168 L216 214" stroke="#7A5A3E" strokeWidth="34" strokeLinecap="round" transform="translate(0 7)" />
+      <path d="M170 168 L216 214" stroke="#9C6B45" strokeWidth="34" strokeLinecap="round" />
+      <path d="M192 184 L208 200" stroke="#FFFFFF" strokeWidth="7" strokeLinecap="round" opacity="0.35" />
+      <circle cx="108" cy="114" r="82" fill="none" stroke="#C98A2E" strokeWidth="20" />
+      <circle cx="108" cy="106" r="82" fill="#FFFDF8" stroke="#F7C948" strokeWidth="20" />
+      <path d="M62 86 H154 M108 54 V158 M106 90 Q92 122 62 138 M110 90 Q124 122 154 138" stroke="#2B2118" strokeWidth="13" fill="none" strokeLinecap="round" />
+      <path d="M90 142 H126" stroke="#E24C3B" strokeWidth="15" strokeLinecap="round" />
+      <path d="M36 74 Q46 50 66 38" stroke="#FFFFFF" strokeWidth="7" fill="none" strokeLinecap="round" opacity="0.75" />
+    </>
+  ),
+  'lit-memory': (
+    <>
+      <ellipse cx="128" cy="226" rx="106" ry="10" fill="#2B2118" opacity="0.13" />
+      <g transform="rotate(-13 62 140)">
+        <rect x="16" y="76" width="92" height="130" rx="18" fill="#E2D2B8" /><rect x="16" y="68" width="92" height="130" rx="18" fill="#FFFDF8" />
+        <path d="M62 94 V100 M62 166 V172 M23 133 H29 M95 133 H101 M35 106 L39 110 M89 106 L85 110 M35 160 L39 156 M89 160 L85 156" stroke="#F2B04A" strokeWidth="8" strokeLinecap="round" />
+        <circle cx="62" cy="133" r="21" fill="#F7C948" />
+      </g>
+      <g transform="rotate(13 194 140)">
+        <rect x="148" y="76" width="92" height="130" rx="18" fill="#B93A2C" /><rect x="148" y="68" width="92" height="130" rx="18" fill="#E24C3B" />
+        <path d="M180 116 Q180 98 197 98 Q214 98 214 114 Q214 128 197 134 V144" stroke="#FFFDF8" strokeWidth="13" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="197" cy="168" r="8.5" fill="#FFFDF8" />
+      </g>
+      <rect x="80" y="50" width="96" height="138" rx="18" fill="#E2D2B8" /><rect x="80" y="42" width="96" height="138" rx="18" fill="#FFFDF8" />
+      <rect x="120" y="124" width="16" height="36" rx="5" fill="#9C6B45" />
+      <circle cx="128" cy="98" r="33" fill="#2F7A4A" /><circle cx="128" cy="92" r="33" fill="#4DAA68" />
+      <ellipse cx="116" cy="76" rx="11" ry="6" fill="#FFFFFF" opacity="0.4" transform="rotate(-30 116 76)" />
+    </>
+  ),
+  'lit-write': (
+    <>
+      <ellipse cx="116" cy="232" rx="96" ry="10" fill="#2B2118" opacity="0.13" />
+      <rect x="18" y="48" width="180" height="180" rx="26" fill="#E2D2B8" /><rect x="18" y="40" width="180" height="180" rx="26" fill="#FFFDF8" />
+      <path d="M108 56 V204 M34 130 H182" stroke="#F29A7A" strokeWidth="5" strokeDasharray="2 12" strokeLinecap="round" />
+      <path d="M108 112 Q124 164 168 190" stroke="#D9C49A" strokeWidth="19" fill="none" strokeLinecap="round" />
+      <path d="M50 106 H166 M108 66 Q110 154 48 190 M108 112 Q114 132 126 150" stroke="#2B2118" strokeWidth="19" fill="none" strokeLinecap="round" />
+      <g transform="translate(128 154) rotate(-47)">
+        <path d="M4 0 L38 -19 V19 Z" fill="#F4D3A8" stroke="#F4D3A8" strokeWidth="5" strokeLinejoin="round" />
+        <path d="M2 0 L15 -7 V7 Z" fill="#2B2118" stroke="#2B2118" strokeWidth="5" strokeLinejoin="round" />
+        <rect x="36" y="-21" width="82" height="42" fill="#2B78B5" /><rect x="36" y="7" width="82" height="14" fill="#1F5A8A" /><rect x="44" y="-14" width="60" height="7" rx="3.5" fill="#FFFFFF" opacity="0.4" />
+        <rect x="116" y="-21" width="14" height="42" fill="#F7C948" /><path d="M130 -21 H142 Q156 -21 156 -7 V7 Q156 21 142 21 H130 Z" fill="#F08A9E" />
+      </g>
     </>
   ),
   'icon-star': (

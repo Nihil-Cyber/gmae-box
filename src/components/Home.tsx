@@ -159,9 +159,7 @@ export function Home({ stats, onPlay, onGarden, onSkill, onReview, onLiteracy, o
       <button type="button" className="game-card indigo wide" onClick={onLiteracy}>
         <div>
           <div className="card-icon">
-            <span className="han-badge" aria-hidden="true">
-              讀
-            </span>
+            <IconSprite kind="home-literacy" size={64} />
           </div>
           <h2>讀寫加油站</h2>
           <p>部件、讀音、詞語、句子、記憶同寫字</p>
