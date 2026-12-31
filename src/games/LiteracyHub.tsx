@@ -38,9 +38,9 @@ export function LiteracyHub({ stats, onPlay, onReadingAid, onBack }: Props) {
             onClick={() => onPlay(game.id)}
           >
             <div>
-              <span className="han-badge" aria-hidden="true">
-                {game.badge}
-              </span>
+              <div className="card-icon">
+                <IconSprite kind={game.icon} size={72} />
+              </div>
               <h2>{game.title}</h2>
               <p>
                 {game.desc} · {DIFFICULTY_LABEL[stats[game.id].skill]}
@@ -51,9 +51,9 @@ export function LiteracyHub({ stats, onPlay, onReadingAid, onBack }: Props) {
         ))}
         <button type="button" className="game-card rose" onClick={() => onPlay('write')}>
           <div>
-            <span className="han-badge" aria-hidden="true">
-              寫
-            </span>
+            <div className="card-icon">
+              <IconSprite kind="lit-write" size={72} />
+            </div>
             <h2>寫字練習</h2>
             <p>先描字，再靠記憶默寫</p>
           </div>

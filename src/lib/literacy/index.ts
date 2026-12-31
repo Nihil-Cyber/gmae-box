@@ -1,3 +1,4 @@
+import type { IconKind } from '../../components/IconSprite'
 import type { Difficulty, LiteracyGameId, Question, Tone } from '../../types'
 import { makeFind } from './find'
 import { makeMemory } from './memory'
@@ -9,7 +10,7 @@ import { makeSound } from './sound'
 export type LiteracyGame = {
   id: LiteracyGameId
   title: string
-  badge: string
+  icon: IconKind
   tone: Tone
   desc: string
   hints: Record<Difficulty, string>
@@ -24,7 +25,7 @@ export const LITERACY_GAMES: LiteracyGame[] = [
   {
     id: 'radical',
     title: '部件拆字',
-    badge: '部',
+    icon: 'lit-radical',
     tone: 'mint',
     desc: '認部首、砌部件，睇字形估意思',
     hints: hints('認部首，搵出有呢個部首嘅字', '兩個部件砌成一個字', '好似樣嘅字，靠部首分辨'),
@@ -33,7 +34,7 @@ export const LITERACY_GAMES: LiteracyGame[] = [
   {
     id: 'morph',
     title: '詞語積木',
-    badge: '詞',
+    icon: 'lit-morph',
     tone: 'amber',
     desc: '明白字點樣組成詞，一字多義',
     hints: hints('砌一個啱意思嘅詞', '搵出意思唔同嗰個', '估新詞，分清前後次序'),
@@ -42,7 +43,7 @@ export const LITERACY_GAMES: LiteracyGame[] = [
   {
     id: 'sound',
     title: '粵音小耳朵',
-    badge: '音',
+    icon: 'lit-sound',
     tone: 'sky',
     desc: '聽押韻、開頭音同聲調',
     hints: hints('搵押韻嘅字', '搵開頭音一樣嘅字', '搵聲調一樣嘅字'),
@@ -51,7 +52,7 @@ export const LITERACY_GAMES: LiteracyGame[] = [
   {
     id: 'sentence',
     title: '句子排隊',
-    badge: '句',
+    icon: 'lit-sentence',
     tone: 'coral',
     desc: '將詞語排成通順嘅句子',
     hints: hints('三個詞語排一句', '四個詞語排一句', '五個詞語，有連接詞'),
@@ -60,7 +61,7 @@ export const LITERACY_GAMES: LiteracyGame[] = [
   {
     id: 'find',
     title: '搵字小偵探',
-    badge: '搵',
+    icon: 'lit-find',
     tone: 'teal',
     desc: '專心睇，分辨好似樣嘅字',
     hints: hints('喺九個字入面搵', '兩個好似樣嘅字，睇清楚筆畫', '二十格，慢慢逐行睇'),
@@ -69,7 +70,7 @@ export const LITERACY_GAMES: LiteracyGame[] = [
   {
     id: 'memory',
     title: '記憶排排坐',
-    badge: '記',
+    icon: 'lit-memory',
     tone: 'grape',
     desc: '記住圖畫次序，再排返出嚟',
     hints: hints('記三幅圖', '記四幅圖，有一幅係多出嚟', '記多啲，有時要倒轉排'),
