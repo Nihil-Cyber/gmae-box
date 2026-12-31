@@ -4,12 +4,17 @@ import {
   DECORS,
   MAX_PET_SLOTS,
   PETS,
+  bathePets,
+  buyLook,
+  claimGift,
   clampSpot,
   defaultPetSpot,
   feedGarden,
   nextSlotCost,
   nextYardCost,
   normalizeGarden,
+  tickGarden,
+  wearHat,
 } from './garden'
 
 describe('garden upgrades', () => {
@@ -102,12 +107,14 @@ describe('garden upgrades', () => {
     expect(PETS.map((item) => item.id)).toEqual([
       'chick', 'rabbit', 'cat', 'dog', 'panda', 'dragon',
       'penguin', 'frog', 'hamster', 'pig', 'turtle', 'owl',
+      'fox', 'koala', 'elephant', 'lion', 'monkey', 'hedgehog', 'deer', 'unicorn',
     ])
     expect(DECORS.map((item) => item.id)).toEqual([
       'sun', 'moon', 'stars', 'rainbow', 'cloud',
       'flower', 'tree', 'mushroom', 'house', 'fountain',
       'lantern', 'balloon', 'pond', 'fence', 'berry',
       'kite', 'swing', 'bench', 'bush', 'snowman', 'pinwheel',
+      'butterfly', 'airballoon', 'shootingstar', 'slide', 'picnic', 'tent', 'castle', 'campfire', 'bridge', 'mailbox', 'sandbox', 'train',
     ])
   })
 
@@ -125,5 +132,45 @@ describe('feedGarden', () => {
     expect(once.garden.hunger).toBe(38)
     const twice = feedGarden(once.garden, once.stars)
     expect(twice).toEqual(once)
+  })
+})
+
+describe('garden extras', () => {
+  it('fills the new fields for an old save and drops unknown looks', () => {
+    const { clean, ownedHats, petHats, ownedScenes, scene, lastGift, ...old } = emptyGarden()
+    expect([clean, ownedHats, petHats, scene, lastGift]).toEqual([80, [], {}, 'day', null])
+    expect(normalizeGarden(old)).toMatchObject({ clean, ownedHats, petHats, ownedScenes, scene, lastGift })
+    const odd = normalizeGarden({ ...old, ownedPets: ['chick'], ownedHats: ['bow', 'nope'], petHats: { chick: 'nope', cat: 'bow' }, scene: 'night' })
+    expect(odd).toMatchObject({ ownedHats: ['bow'], petHats: {}, scene: 'day' })
+  })
+
+  it('gives the daily gift once a day', () => {
+    const first = claimGift(emptyGarden(), 2, '2027-01-01')
+    expect(first.stars).toBe(5)
+    expect(claimGift(first.garden, first.stars, '2027-01-01').stars).toBe(5)
+    expect(claimGift(first.garden, first.stars, '2027-01-02').stars).toBe(8)
+  })
+
+  it('never charges twice or goes below zero for hats and scenes', () => {
+    expect(buyLook(emptyGarden(), 4, 'hats', 'bow').stars).toBe(4)
+    const bought = buyLook(emptyGarden(), 12, 'hats', 'bow')
+    expect(bought.stars).toBe(7)
+    expect(buyLook(bought.garden, bought.stars, 'hats', 'bow').stars).toBe(7)
+    expect(buyLook(emptyGarden(), 12, 'scenes', 'night')).toMatchObject({ stars: 0, garden: { scene: 'night' } })
+  })
+
+  it('puts a hat on and takes it off', () => {
+    const base = { ...emptyGarden(), ownedPets: ['chick'], ownedHats: ['bow'] }
+    const on = wearHat(base, 'chick', 'bow')
+    expect(on.petHats).toEqual({ chick: 'bow' })
+    expect(wearHat(on, 'chick', 'bow').petHats).toEqual({})
+    expect(wearHat(base, 'cat', 'bow')).toBe(base)
+  })
+
+  it('gets dirty over time and clean again after a bath', () => {
+    const now = Date.now()
+    const later = tickGarden({ ...emptyGarden(), ownedPets: ['chick'], placedPets: ['chick'], lastTick: now - 10 * 3_600_000 }, now)
+    expect(Math.round(later.clean)).toBe(40)
+    expect(bathePets(later, now).clean).toBe(100)
   })
 })

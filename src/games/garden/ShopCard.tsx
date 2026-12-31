@@ -1,12 +1,15 @@
 import { IconSprite, StarMark } from '../../components/IconSprite'
+import type { ShopKind } from './ShopPanel'
 import type { ShopItem } from '../../lib/garden'
 import { DecoSprite, DECO_META } from './DecoSprite'
 import { PetSprite, PET_BLURBS, PET_CARD_BG, PET_NAMES } from './PetSprite'
+import { HatSprite, type HatKind } from './HatSprite'
+import { SceneBackdrop } from './SceneBackdrop'
 import { decoKind, isPetKind } from './ids'
 
 type Props = {
   item: ShopItem
-  kind: 'pets' | 'decor' | 'upgrade'
+  kind: ShopKind
   owned: boolean
   active: boolean
   placed: boolean
@@ -67,24 +70,42 @@ export function ShopCard({
         {placed ? '收起' : '擺出'}
       </button>
     )
+  } else if (owned && kind === 'hats') {
+    action = (
+      <button type="button" className={`toy-btn ${placed ? 'toy-btn--cream' : 'toy-btn--mint'}`} onClick={onUse}>
+        {placed ? '除低' : '戴上'}
+      </button>
+    )
+  } else if (owned && kind === 'scenes') {
+    action = (
+      <button type="button" className="toy-btn toy-btn--mint" disabled={placed} onClick={onUse}>
+        {placed ? '用緊' : '換上'}
+      </button>
+    )
   }
 
   return (
     <article className={`g-card ${active || placed ? 'is-active' : ''} ${flashing ? 'card-flash' : ''}`}>
       <div
-        className={`g-card-art ${zone === 'sky' ? 'is-sky' : zone === 'ground' ? 'is-ground' : ''} ${kind === 'upgrade' ? 'is-upgrade' : ''}`}
+        className={`g-card-art ${zone === 'sky' ? 'is-sky' : zone === 'ground' ? 'is-ground' : ''} ${kind === 'upgrade' ? 'is-upgrade' : ''} ${kind === 'hats' ? 'is-hat' : ''}`}
         style={kind === 'pets' && isPetKind(item.id) ? { background: PET_CARD_BG[item.id] } : undefined}
       >
         {zone && <span className="g-tag">{zone === 'sky' ? '天空' : '地面'}</span>}
         {kind === 'pets' && isPetKind(item.id) && <PetSprite kind={item.id} size={88} />}
         {deco && <DecoSprite kind={deco} size={78} />}
+        {kind === 'hats' && <HatSprite kind={item.id as HatKind} size={84} />}
+        {kind === 'scenes' && (
+          <div className={`g-scene is-scene-${item.id} is-mini`} aria-hidden>
+            <SceneBackdrop scene={item.id} />
+          </div>
+        )}
         {kind === 'upgrade' && (item.id === 'upgrade-slots' || item.id === 'upgrade-yard') && (
           <span className="g-upgrade-icon">
             <IconSprite kind={item.id} size={88} />
           </span>
         )}
         {owned && kind === 'pets' && placed && <span className="g-owned-tick">✓</span>}
-        {owned && kind === 'decor' && placed && <span className="g-placed-mark" title="擺咗出嚟">✓</span>}
+        {owned && kind !== 'pets' && placed && <span className="g-placed-mark" title="用緊">✓</span>}
       </div>
       <strong>{name}</strong>
       <p>{blurb}</p>

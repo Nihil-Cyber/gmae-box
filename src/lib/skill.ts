@@ -8,6 +8,7 @@ export const QUIZ_TITLES: Record<QuizGameId, string> = {
   addsub: '加加減減',
   muldiv: '乘乘除除',
   olympiad: '奧數挑戰',
+  k3math: 'K3 數學樂園',
   readchar: '認一認字',
   vocab: '單字配對',
   english: '英文認字',

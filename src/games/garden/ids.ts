@@ -16,6 +16,9 @@ export function decoSize(kind: DecoKind): number {
   if (kind === 'cloud' || kind === 'moon') return 52
   if (kind === 'stars') return 58
   if (kind === 'tree' || kind === 'fruittree' || kind === 'house' || kind === 'swing' || kind === 'bush') return 70
+  if (kind === 'castle') return 88
+  if (['airballoon', 'slide', 'tent', 'train', 'bridge', 'picnic', 'sandbox'].includes(kind)) return 74
+  if (kind === 'butterfly') return 44
   if (kind === 'kite' || kind === 'snowman') return 64
   if (kind === 'bench') return 62
   return 56

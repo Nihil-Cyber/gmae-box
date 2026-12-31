@@ -7,6 +7,7 @@ export const GAME_BUDDY: Record<GameId, { pet: PetKind; icon: IconKind; hello: s
   addsub: { pet: 'dog', icon: 'home-addsub', hello: '一齊數數啦！' },
   muldiv: { pet: 'hamster', icon: 'home-muldiv', hello: '我幫手分瓜子！' },
   olympiad: { pet: 'turtle', icon: 'home-olympiad', hello: '諗真啲先答！' },
+  k3math: { pet: 'fox', icon: 'home-k3', hello: '睇圖諗一諗！' },
   sudoku: { pet: 'chick', icon: 'home-sudoku', hello: '慢慢填，唔使急！' },
   smartSudoku: { pet: 'panda', icon: 'home-smart-sudoku', hello: '六隻色，好靚呀！' },
   tents: { pet: 'frog', icon: 'home-tents', hello: '去露營囉！' },

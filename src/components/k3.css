@@ -1,0 +1,24 @@
+.k3-figure { margin: 6px auto 4px; }
+.k3-figure > svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  max-height: 230px;
+  margin: 0 auto;
+  font-family: var(--sans);
+}
+.k3-figure > svg.is-small { max-width: 170px; max-height: 170px; }
+.k3-figure > svg.is-tall { max-width: 260px; max-height: 260px; }
+.choice-list.art-row {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.choice-btn.has-art {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+}
+.choice-btn small { font-size: 16px; font-weight: 800; }
+.k3-art { width: 100%; max-width: 92px; height: auto; }

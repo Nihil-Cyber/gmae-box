@@ -36,6 +36,13 @@ const GAMES: {
     tone: 'grape',
   },
   {
+    id: 'k3math',
+    title: 'K3 數學樂園',
+    desc: '圖形、規律、天平、迷宮',
+    icon: 'home-k3',
+    tone: 'amber',
+  },
+  {
     id: 'sudoku',
     title: '四宮數獨',
     desc: '4 × 4 入門數獨',
@@ -140,7 +147,7 @@ export function Home({ stats, onPlay, onGarden, onSkill, onReview, onLiteracy, o
           <h2>我嘅家園</h2>
           <p>{petHint}</p>
         </div>
-          <div className="meta">商店 · 寵物 · 裝飾 · 升級</div>
+          <div className="meta">寵物 · 裝飾 · 帽仔 · 背景</div>
       </button>
 
       {stats.missed.length > 0 && (

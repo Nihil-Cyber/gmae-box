@@ -1,3 +1,5 @@
+import type { K3Art, K3Figure } from './lib/k3/figure'
+
 export type BasicDifficulty = 'easy' | 'medium' | 'hard'
 export type Difficulty = BasicDifficulty | 'expert'
 export type LiteracyGameId = 'radical' | 'morph' | 'sound' | 'sentence' | 'find' | 'memory'
@@ -6,6 +8,7 @@ export type QuizGameId =
   | 'addsub'
   | 'muldiv'
   | 'olympiad'
+  | 'k3math'
   | 'readchar'
   | 'vocab'
   | 'english'
@@ -73,6 +76,12 @@ export type Question = {
   /** 每個選項旁邊加讀音掣。 */
   choiceSpeak?: boolean
   choices?: string[]
+  /** 選項用圖畫代替字；key 係選項。 */
+  choiceArt?: Record<string, K3Art>
+  /** 選項兩個一行。 */
+  twoCol?: boolean
+  /** K3 數學嘅題目大圖。 */
+  k3?: K3Figure
   speak?: string
   speakLang?: 'zh-HK' | 'en-US'
 }
@@ -101,6 +110,14 @@ export type GardenState = {
   yardLevel: number
   hunger: number
   happiness: number
+  clean: number
+  ownedHats: string[]
+  /** 邊隻寵物戴緊邊頂帽。 */
+  petHats: Record<string, string>
+  ownedScenes: string[]
+  scene: string
+  /** 上次收每日禮物嘅日子（YYYY-MM-DD）。 */
+  lastGift: string | null
   lastTick: number
 }
 
@@ -118,6 +135,7 @@ export type Stats = {
   addsub: QuizStat
   muldiv: QuizStat
   olympiad: QuizStat
+  k3math: QuizStat
   readchar: QuizStat
   vocab: QuizStat
   english: QuizStat
@@ -187,6 +205,12 @@ export function emptyGarden(): GardenState {
     yardLevel: 0,
     hunger: 80,
     happiness: 80,
+    clean: 80,
+    ownedHats: [],
+    petHats: {},
+    ownedScenes: ['day'],
+    scene: 'day',
+    lastGift: null,
     lastTick: Date.now(),
   }
 }

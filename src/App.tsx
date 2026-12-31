@@ -9,6 +9,7 @@ import { Garden } from './games/Garden'
 import { SmartSudokuGame } from './games/smartSudoku/SmartSudokuGame'
 import { makeAddSub } from './lib/addSub'
 import { makeMulDiv } from './lib/mulDiv'
+import { makeK3 } from './lib/k3'
 import { makeOlympiad } from './lib/olympiad'
 import { makeReadChar, makeVocab } from './lib/words'
 import { makeEnglish } from './lib/english'
@@ -53,6 +54,13 @@ const OLY_HINTS = {
   medium: '乘法應用、排隊推理、比較大小',
   hard: '雞兔同籠、巧算、兩步應用題',
   expert: '雞兔同籠、巧算、兩步應用題',
+}
+
+const K3_HINTS = {
+  easy: '20 以內加減、單雙數、影子、規律',
+  medium: '應用題、數方塊、排隊、睇鐘',
+  hard: '天平、迷宮、轉圈、視角同平行線',
+  expert: '天平、迷宮、轉圈、視角同平行線',
 }
 
 const READ_HINTS = {
@@ -343,6 +351,26 @@ export default function App() {
           onMissed={(question) => recordMissed('olympiad', question)}
           onFirstTryCorrect={() => firstTryCorrect('olympiad')}
           onFinish={(score, info) => finishRound('olympiad', score, info)}
+        />
+      )}
+
+      {screen === 'k3math' && (
+        <QuizGame
+          gameId="k3math"
+          title="K3 數學樂園"
+          tone="amber"
+          hints={K3_HINTS}
+          skill={stats.k3math.skill}
+          muted={stats.muted}
+          canEase={canEase('k3math', stats.k3math.skill)}
+          playerName={stats.playerName}
+          autoRead={stats.readingAid}
+          makeQuestion={(difficulty) => makeK3(difficulty, stats.playerName)}
+          onBack={() => setScreen('home')}
+          onEase={() => changeSkill('k3math', -1)}
+          onMissed={(question) => recordMissed('k3math', question)}
+          onFirstTryCorrect={() => firstTryCorrect('k3math')}
+          onFinish={(score, info) => finishRound('k3math', score, info)}
         />
       )}
 
