@@ -41,6 +41,8 @@ export function loadStats(): Stats {
     const next: Stats = {
       ...base,
       ...parsed,
+      // 舊版連撳餵零食會令星星變負數，讀取時順手救返。
+      stars: Math.max(0, Number(parsed.stars) || 0),
       playerName: sanitizePlayerName(parsed.playerName),
       addsub: mergeQuiz('addsub', base.addsub, parsed.addsub),
       muldiv: mergeQuiz('muldiv', base.muldiv, parsed.muldiv),
@@ -55,7 +57,7 @@ export function loadStats(): Stats {
       garden: tickGarden({ ...base.garden, ...parsed.garden }),
       missed: parseMissed(parsed.missed),
     }
-    localStorage.setItem(KEY, JSON.stringify(next))
+    saveStats(next)
     return next
   } catch {
     return emptyStats()
@@ -63,5 +65,10 @@ export function loadStats(): Stats {
 }
 
 export function saveStats(stats: Stats): void {
-  localStorage.setItem(KEY, JSON.stringify(stats))
+  try {
+    localStorage.setItem(KEY, JSON.stringify(stats))
+  } catch (error) {
+    // 儲存滿咗或者被封鎖：今次進度留喺記憶體，照樣玩得。
+    console.warn('進度未能儲存', error)
+  }
 }

@@ -6,6 +6,7 @@ import {
   PETS,
   clampSpot,
   defaultPetSpot,
+  feedGarden,
   nextSlotCost,
   nextYardCost,
   normalizeGarden,
@@ -113,5 +114,16 @@ describe('garden upgrades', () => {
   it('keeps pets on the grass', () => {
     expect(clampSpot({ x: -8, y: 9 }, 'pet').x).toBe(10)
     expect(clampSpot({ x: 50, y: 90 }, 'sky').y).toBe(34)
+  })
+})
+
+describe('feedGarden', () => {
+  it('spends one star and never goes below zero', () => {
+    const hungry = { ...emptyGarden(), hunger: 10, happiness: 10 }
+    const once = feedGarden(hungry, 1)
+    expect(once.stars).toBe(0)
+    expect(once.garden.hunger).toBe(38)
+    const twice = feedGarden(once.garden, once.stars)
+    expect(twice).toEqual(once)
   })
 })

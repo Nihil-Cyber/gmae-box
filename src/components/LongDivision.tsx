@@ -17,6 +17,8 @@ type Props = {
   revealed?: boolean
   onSubmit: (value: string) => void
   onDigit?: () => void
+  /** 寫咗一個唔啱嘅商數字。 */
+  onMistake?: () => void
 }
 
 function speakCoach(text: string) {
@@ -36,6 +38,7 @@ export function LongDivision({
   revealed = false,
   onSubmit,
   onDigit,
+  onMistake,
 }: Props) {
   const digits = dividendDigits(dividend)
   const width = digits.length
@@ -146,11 +149,10 @@ export function LongDivision({
         onChange={(next) => {
           setTyped(next)
           onDigit?.()
-          if (next.length >= need) {
-            const done = longDivScratch(dividend, divisor, next)
-            const tail = done[done.length - 1]
-            if (tail?.status === 'ok') onSubmit(String(Number(next)))
-          }
+          if (next.length <= typed.length) return
+          const done = longDivScratch(dividend, divisor, next)
+          if (done[done.length - 1]?.status !== 'ok') onMistake?.()
+          else if (next.length >= need) onSubmit(String(Number(next)))
         }}
         onSubmit={() => {
           if (typed.length < need || blocked) return

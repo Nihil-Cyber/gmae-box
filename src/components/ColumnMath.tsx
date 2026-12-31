@@ -14,6 +14,7 @@ type Props = {
   revealed?: boolean
   onSubmit: (value: string) => void
   onDigit?: () => void
+  onMistake?: () => void
 }
 
 function padCells(n: number, width: number): string[] {
@@ -43,6 +44,7 @@ export function ColumnMath({
   revealed = false,
   onSubmit,
   onDigit,
+  onMistake,
 }: Props) {
   const width = Math.max(String(a).length, String(b).length, String(expected).length)
   const need = String(expected).length
@@ -66,6 +68,7 @@ export function ColumnMath({
         revealed={revealed}
         onSubmit={onSubmit}
         onDigit={onDigit}
+        onMistake={onMistake}
       />
     )
   }

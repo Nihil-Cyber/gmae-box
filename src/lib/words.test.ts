@@ -28,3 +28,13 @@ describe('word sticker art', () => {
     expect(vocabPics.every((q) => !q.expression)).toBe(true)
   })
 })
+
+describe('makeVocab fill-in choices', () => {
+  it('always offers four distinct real characters', () => {
+    for (let i = 0; i < 5000; i += 1) {
+      const q = makeVocab('hard')
+      expect(new Set(q.choices).size).toBe(4)
+      expect(q.choices!.some((choice) => choice.includes('？'))).toBe(false)
+    }
+  })
+})
