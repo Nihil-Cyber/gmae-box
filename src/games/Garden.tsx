@@ -4,7 +4,12 @@ import {
   MAX_PET_SLOTS,
   PETS,
   type ShopItem,
+  GIFT_STARS,
+  bathePets,
+  buyLook,
+  claimGift,
   clampSpot,
+  dayKey,
   decorById,
   feedGarden,
   nextSlotCost,
@@ -12,7 +17,9 @@ import {
   normalizeGarden,
   petById,
   petMood,
+  playBall,
   tickGarden,
+  wearHat,
 } from '../lib/garden'
 import { playCorrect, playTap, playWrong, unlockAudio } from '../lib/audio'
 import { CareButtons } from './garden/CareButtons'
@@ -22,7 +29,8 @@ import { GardenTopBar } from './garden/GardenTopBar'
 import { HabitatStage } from './garden/HabitatStage'
 import { PetBubble } from './garden/PetBubble'
 import { ShopPanel, type ShopKind } from './garden/ShopPanel'
-import { StarMark } from '../components/IconSprite'
+import { IconSprite, StarMark } from '../components/IconSprite'
+import type { PetKind } from './garden/PetSprite'
 import { isPetKind } from './garden/ids'
 import './garden/garden.css'
 
@@ -50,10 +58,15 @@ export function Garden({ stats, onBack, onChange }: Props) {
   const [entering, setEntering] = useState<string[]>([])
   const [flashId, setFlashId] = useState<string | null>(null)
   const [shakeId, setShakeId] = useState<string | null>(null)
+  const [fx, setFx] = useState<'bath' | 'ball' | null>(null)
+  const [hatPick, setHatPick] = useState<PetKind | null>(null)
   const heartSeq = useRef(0)
   const feedingRef = useRef(false)
   const garden = useMemo(() => tickGarden(stats.garden), [stats.garden])
   const placed = garden.placedPets.filter(isPetKind)
+  const ownedPets = garden.ownedPets.filter(isPetKind)
+  const hatPet = hatPick ?? placed[0] ?? ownedPets[0]
+  const giftReady = garden.lastGift !== dayKey()
   const muted = stats.muted
 
   function tap() {
@@ -91,6 +104,19 @@ export function Garden({ stats, onBack, onChange }: Props) {
       setShakeId(item.id)
       window.setTimeout(() => setShakeId(null), 400)
       note('星星唔夠呀')
+      return
+    }
+    if (kind === 'hats' || kind === 'scenes') {
+      commit((g, stars) => {
+        const next = buyLook(g, stars, kind, item.id)
+        // 買完帽仔即刻幫揀咗嗰隻戴上。
+        if (kind !== 'hats' || !hatPet || next.stars === stars) return next
+        return { ...next, garden: wearHat(next.garden, hatPet, item.id) }
+      })
+      setFlashId(item.id)
+      window.setTimeout(() => setFlashId(null), 700)
+      beep(true)
+      note(`買咗${item.name}！`)
       return
     }
     commit((g, stars) => {
@@ -294,6 +320,44 @@ export function Garden({ stats, onBack, onChange }: Props) {
     }, 600)
   }
 
+  function openGift() {
+    commit((g, stars) => claimGift(g, stars))
+    beep(true)
+    note(`收到 ${GIFT_STARS} 粒星星！聽日再嚟啦`)
+  }
+
+  function act(kind: 'bath' | 'ball') {
+    if (placed.length === 0 || feedingRef.current) return
+    feedingRef.current = true
+    tap()
+    setFx(kind)
+    window.setTimeout(() => {
+      commit((g, stars) => ({ stars, garden: kind === 'bath' ? bathePets(g) : playBall(g) }))
+      feedingRef.current = false
+      setFx(null)
+      setPetMoodFx('happy')
+      window.setTimeout(() => setPetMoodFx('normal'), 1200)
+      beep(true)
+      note(kind === 'bath' ? '沖得好乾淨！' : '接到波喇！')
+    }, 1500)
+  }
+
+  function applyItem(item: ShopItem) {
+    if (shopKind === 'pets') togglePet(item.id)
+    else if (shopKind === 'hats') {
+      if (!hatPet) {
+        note('領養咗寵物先可以戴帽仔')
+        return
+      }
+      commit((g, stars) => ({ stars, garden: wearHat(g, hatPet, item.id) }))
+      tap()
+    } else if (shopKind === 'scenes') {
+      commit((g, stars) => ({ stars, garden: { ...g, scene: item.id } }))
+      tap()
+    } else if (garden.placedDecor.includes(item.id)) hideDecor(item.id)
+    else showDecor(item.id)
+  }
+
   function petPlay() {
     if (placed.length === 0) return
     commit((g, stars) => ({
@@ -325,7 +389,12 @@ export function Garden({ stats, onBack, onChange }: Props) {
   const cheapest = PETS.filter((p) => !garden.ownedPets.includes(p.id)).sort((a, b) => a.cost - b.cost)[0]
   const canAdopt = Boolean(cheapest && stats.stars >= cheapest.cost)
   const names = placed.map((id) => petById(id)?.name).filter(Boolean) as string[]
-  const bubbleName = names.length <= 1 ? (names[0] ?? '寵物') : names.length === 2 ? `${names[0]}同${names[1]}` : `${names.slice(0, -1).join('、')}同${names[names.length - 1]}`
+  const bubbleName =
+    names.length > 3
+      ? `${names.length} 隻寵物`
+      : names.length > 1
+        ? `${names.slice(0, -1).join('、')}同${names[names.length - 1]}`
+        : (names[0] ?? '寵物')
 
   return (
     <section className="g-shell">
@@ -334,7 +403,16 @@ export function Garden({ stats, onBack, onChange }: Props) {
 
       {tab === 'scene' && (
         <>
+          {giftReady && (
+            <button type="button" className="g-gift toy-btn toy-btn--honey" onClick={openGift}>
+              <IconSprite kind="icon-gift" size={34} />
+              打開今日嘅禮物
+            </button>
+          )}
           <HabitatStage
+            scene={garden.scene}
+            petHats={garden.petHats}
+            fx={fx}
             happySky={garden.happiness > 70}
             yardLevel={garden.yardLevel}
             pets={placed}
@@ -342,7 +420,7 @@ export function Garden({ stats, onBack, onChange }: Props) {
             decorSpots={garden.decorSpots}
             petMood={petMoodFx}
             petPatting={patting}
-            wanderPaused={patting || feeding}
+            wanderPaused={patting || feeding || fx !== null}
             skyItems={skyItems}
             groundItems={groundItems}
             leaving={leaving}
@@ -361,8 +439,8 @@ export function Garden({ stats, onBack, onChange }: Props) {
           {placed.length > 0 && (
             <>
               <PetBubble name={bubbleName} line={petMood(garden)} />
-              <CareMeters hunger={garden.hunger} happiness={garden.happiness} />
-              <CareButtons feeding={feeding} shaking={feedShake} onPat={petPlay} onFeed={feed} />
+              <CareMeters hunger={garden.hunger} happiness={garden.happiness} clean={garden.clean} />
+              <CareButtons feeding={feeding} shaking={feedShake} onPat={petPlay} onFeed={feed} onBall={() => act('ball')} onBath={() => act('bath')} />
             </>
           )}
           {placed.length === 0 && (
@@ -404,17 +482,19 @@ export function Garden({ stats, onBack, onChange }: Props) {
           ownedDecor={garden.ownedDecor}
           placedDecor={garden.placedDecor}
           placedPets={garden.placedPets}
+          ownedHats={garden.ownedHats}
+          petHats={garden.petHats}
+          hatPet={hatPet}
+          ownedScenes={garden.ownedScenes}
+          scene={garden.scene}
           petSlots={garden.petSlots}
           yardLevel={garden.yardLevel}
           flashId={flashId}
           shakeId={shakeId}
+          onHatPet={setHatPick}
           onKind={setShopKind}
           onBuy={buy}
-          onUse={(item) => {
-            if (shopKind === 'pets') togglePet(item.id)
-            else if (garden.placedDecor.includes(item.id)) hideDecor(item.id)
-            else showDecor(item.id)
-          }}
+          onUse={applyItem}
         />
       )}
 

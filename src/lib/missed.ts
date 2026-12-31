@@ -9,7 +9,9 @@ const SKILLS: Difficulty[] = ['easy', 'medium', 'hard', 'expert']
 const INPUTS = ['number', 'compare', 'choice', 'same', 'order', 'find'] as const
 
 export function missedKey(game: QuizGameId, question: Question): string {
-  return [game, question.prompt, question.expression ?? '', String(question.answer)].join('\u0001')
+  // K3 題目好多時題目字句一樣，淨係幅圖唔同。
+  const figure = question.k3 ? JSON.stringify(question.k3) : ''
+  return [game, question.prompt, question.expression ?? '', String(question.answer), figure].join('\u0001')
 }
 
 export function addMissed(

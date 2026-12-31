@@ -1,15 +1,18 @@
 // 我嘅家園 · 原創寵物角色（純 SVG，冇外部圖檔）
 // 用法：<PetSprite kind="chick" mood="happy" size={136} />
 import type { JSX } from 'react';
+import { HatGlyph, type HatKind } from './HatSprite';
 
 export type PetKind =
   | 'chick' | 'rabbit' | 'cat' | 'dog' | 'panda' | 'dragon'
-  | 'penguin' | 'frog' | 'hamster' | 'pig' | 'turtle' | 'owl';
+  | 'penguin' | 'frog' | 'hamster' | 'pig' | 'turtle' | 'owl'
+  | 'fox' | 'koala' | 'elephant' | 'lion' | 'monkey' | 'hedgehog' | 'deer' | 'unicorn';
 export type PetMood = 'normal' | 'happy';
 
 export const PET_NAMES: Record<PetKind, string> = {
   chick: '小雞', rabbit: '兔仔', cat: '小貓', dog: '小狗', panda: '熊貓', dragon: '小龍',
   penguin: '企鵝', frog: '青蛙', hamster: '倉鼠', pig: '豬仔', turtle: '烏龜', owl: '貓頭鷹',
+  fox: '狐狸仔', koala: '樹熊', elephant: '小象', lion: '小獅子', monkey: '馬騮仔', hedgehog: '刺蝟', deer: '小鹿', unicorn: '獨角獸',
 };
 
 export const PET_BLURBS: Record<PetKind, string> = {
@@ -25,13 +28,47 @@ export const PET_BLURBS: Record<PetKind, string> = {
   pig: '圓嘟嘟，好溫柔',
   turtle: '慢慢行都追到你',
   owl: '夜晚都陪住你',
+  fox: '大尾巴，好醒目',
+  koala: '成日攬住棵樹',
+  elephant: '長鼻仔會噴水',
+  lion: '鬃毛好似太陽',
+  monkey: '最鍾意食香蕉',
+  hedgehog: '外面拮手，入面好軟',
+  deer: '跑得好快好輕盈',
+  unicorn: '隻角會閃閃發光',
 };
 
 /** 商店卡圖示底色 */
 export const PET_CARD_BG: Record<PetKind, string> = {
   chick: '#FDEBB5', rabbit: '#FBE0D6', cat: '#FCE3C4', dog: '#F3E2CC', panda: '#E4EEF2', dragon: '#D9F0E0',
   penguin: '#E4ECF4', frog: '#DDF0D2', hamster: '#FBE6C8', pig: '#FBE0DE', turtle: '#E2F0DA', owl: '#EFE3D2',
+  fox: '#FCE0CC', koala: '#E3E8EC', elephant: '#DCEAF4', lion: '#FCE9BE', monkey: '#F0E0D0', hedgehog: '#EFE3D2', deer: '#F6E3CC', unicorn: '#F3E4F6',
 };
+
+/** 帽仔戴喺邊度：頭頂嘅 y。 */
+const HEAD_TOP: Record<PetKind, number> = {
+  chick: 34, rabbit: 46, cat: 44, dog: 46, panda: 42, dragon: 38, penguin: 38, frog: 50, hamster: 44, pig: 43, turtle: 51, owl: 41, fox: 44, koala: 43, elephant: 40, lion: 38, monkey: 40, hedgehog: 42, deer: 44, unicorn: 40,
+};
+
+function Eyes({ y, dx, open, happy }: { y: number; dx: number; open: number; happy: number }) {
+  return (
+    <>
+      <g className="pet-eyes" opacity={open}>
+        {[60 - dx, 60 + dx].map((x) => (
+          <g key={x}>
+            <ellipse cx={x} cy={y} rx="4.2" ry="5.2" fill="#2B2118" />
+            <circle cx={x + 1.4} cy={y - 1.8} r="1.6" fill="#FFFFFF" />
+          </g>
+        ))}
+      </g>
+      <g className="pet-eyes" opacity={happy} fill="none" stroke="#2B2118" strokeWidth="3" strokeLinecap="round">
+        {[60 - dx, 60 + dx].map((x) => (
+          <path key={x} d={`M${x - 5} ${y + 1} q5 -6 10 0`} />
+        ))}
+      </g>
+    </>
+  );
+}
 
 type Draw = (open: number, happy: number) => JSX.Element;
 
@@ -275,6 +312,176 @@ const DRAW: Record<PetKind, Draw> = {
       <path d="M56 71 L64 71 L60 78 Z" fill="#F2B04A" stroke="#F2B04A" strokeWidth="2.5" strokeLinejoin="round" />
     </>
   ),
+  fox: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <path d="M88 98 Q118 96 110 62 Q92 66 84 88 Z" fill="#E8783E" stroke="#E8783E" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M110 62 Q99 64 93 74 Q104 82 112 76 Z" fill="#FFF4E0" stroke="#FFF4E0" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M32 56 L30 24 L54 42 Z M88 56 L90 24 L66 42 Z" fill="#E8783E" stroke="#E8783E" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M37 46 L36 33 L47 41 Z M83 46 L84 33 L73 41 Z" fill="#5A3A2A" stroke="#5A3A2A" strokeWidth="2" strokeLinejoin="round" />
+      <ellipse cx="47" cy="103" rx="9" ry="5" fill="#5A3A2A" />
+      <ellipse cx="73" cy="103" rx="9" ry="5" fill="#5A3A2A" />
+      <ellipse cx="60" cy="73" rx="35" ry="31" fill="#E8783E" />
+      <path d="M27 78 Q42 70 60 82 Q78 70 93 78 Q88 104 60 104 Q32 104 27 78 Z" fill="#FFF4E0" />
+      <ellipse cx="46" cy="52" rx="10" ry="5.5" fill="#FFFFFF" opacity="0.35" transform="rotate(-20 46 52)" />
+      <ellipse cx="36" cy="80" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="84" cy="80" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={68} dx={13} open={open} happy={happy} />
+      <ellipse cx="60" cy="80" rx="4" ry="3" fill="#2B2118" />
+      <path d="M60 83 Q57 87 54 85 M60 83 Q63 87 66 85" fill="none" stroke="#2B2118" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  koala: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <circle cx="29" cy="50" r="17" fill="#9FAAB5" />
+      <circle cx="91" cy="50" r="17" fill="#9FAAB5" />
+      <circle cx="29" cy="51" r="10" fill="#F4C9C4" />
+      <circle cx="91" cy="51" r="10" fill="#F4C9C4" />
+      <ellipse cx="47" cy="103" rx="9" ry="5" fill="#8894A0" />
+      <ellipse cx="73" cy="103" rx="9" ry="5" fill="#8894A0" />
+      <ellipse cx="60" cy="73" rx="34" ry="32" fill="#AEB8C2" />
+      <ellipse cx="60" cy="92" rx="19" ry="12" fill="#EEF1F3" />
+      <ellipse cx="46" cy="52" rx="10" ry="5.5" fill="#FFFFFF" opacity="0.35" transform="rotate(-20 46 52)" />
+      <ellipse cx="37" cy="80" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="83" cy="80" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={67} dx={15} open={open} happy={happy} />
+      <ellipse cx="60" cy="74" rx="6.5" ry="9" fill="#3C4048" />
+      <ellipse cx="58" cy="70" rx="2" ry="3" fill="#FFFFFF" opacity="0.4" />
+      <path d="M54 87 Q60 92 66 87" fill="none" stroke="#2B2118" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  elephant: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <ellipse cx="24" cy="66" rx="18" ry="22" fill="#86AECB" />
+      <ellipse cx="96" cy="66" rx="18" ry="22" fill="#86AECB" />
+      <ellipse cx="25" cy="67" rx="11" ry="15" fill="#F4C9C4" />
+      <ellipse cx="95" cy="67" rx="11" ry="15" fill="#F4C9C4" />
+      <ellipse cx="46" cy="103" rx="10" ry="5.5" fill="#86AECB" />
+      <ellipse cx="74" cy="103" rx="10" ry="5.5" fill="#86AECB" />
+      <ellipse cx="60" cy="71" rx="34" ry="33" fill="#A3C6DE" />
+      <ellipse cx="46" cy="52" rx="10" ry="5.5" fill="#FFFFFF" opacity="0.35" transform="rotate(-20 46 52)" />
+      <ellipse cx="36" cy="78" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="84" cy="78" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={66} dx={15} open={open} happy={happy} />
+      <path d="M60 74 Q60 96 72 96 Q80 95 78 87" fill="none" stroke="#7FA8C6" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M60 74 Q60 95 72 95 Q79 94 77 88" fill="none" stroke="#A3C6DE" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M56 82 H64 M58 90 L65 86" fill="none" stroke="#86AECB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  lion: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <path d="M88 96 Q108 98 106 80" fill="none" stroke="#E9AF2C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="106" cy="77" r="6" fill="#B5582F" />
+      <circle cx="94" cy="66" r="13" fill="#C9683C" />
+      <circle cx="89" cy="82" r="13" fill="#C9683C" />
+      <circle cx="77" cy="94" r="13" fill="#C9683C" />
+      <circle cx="60" cy="98" r="13" fill="#C9683C" />
+      <circle cx="43" cy="94" r="13" fill="#C9683C" />
+      <circle cx="31" cy="82" r="13" fill="#C9683C" />
+      <circle cx="26" cy="66" r="13" fill="#C9683C" />
+      <circle cx="31" cy="50" r="13" fill="#C9683C" />
+      <circle cx="43" cy="38" r="13" fill="#C9683C" />
+      <circle cx="60" cy="34" r="13" fill="#C9683C" />
+      <circle cx="77" cy="38" r="13" fill="#C9683C" />
+      <circle cx="89" cy="50" r="13" fill="#C9683C" />
+      <ellipse cx="47" cy="104" rx="9" ry="5" fill="#E9AF2C" />
+      <ellipse cx="73" cy="104" rx="9" ry="5" fill="#E9AF2C" />
+      <ellipse cx="60" cy="69" rx="31" ry="29" fill="#F7C948" />
+      <ellipse cx="60" cy="83" rx="15" ry="10" fill="#FFF4E0" />
+      <ellipse cx="46" cy="52" rx="10" ry="5.5" fill="#FFFFFF" opacity="0.35" transform="rotate(-20 46 52)" />
+      <ellipse cx="38" cy="77" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="82" cy="77" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={65} dx={13} open={open} happy={happy} />
+      <ellipse cx="60" cy="77" rx="4" ry="3" fill="#8A4A2C" />
+      <path d="M60 80 Q57 84 54 82 M60 80 Q63 84 66 82" fill="none" stroke="#2B2118" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  monkey: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <path d="M90 94 Q114 92 106 72 Q98 64 95 74" fill="none" stroke="#8A5A3C" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="26" cy="68" r="11" fill="#8A5A3C" />
+      <circle cx="94" cy="68" r="11" fill="#8A5A3C" />
+      <circle cx="26" cy="68" r="6" fill="#F4C9A4" />
+      <circle cx="94" cy="68" r="6" fill="#F4C9A4" />
+      <ellipse cx="47" cy="103" rx="9" ry="5" fill="#8A5A3C" />
+      <ellipse cx="73" cy="103" rx="9" ry="5" fill="#8A5A3C" />
+      <path d="M56 42 Q52 30 62 32 Q70 32 66 42 Z" fill="#8A5A3C" />
+      <ellipse cx="60" cy="72" rx="34" ry="32" fill="#9C6B45" />
+      <path d="M60 60 Q52 48 40 56 Q30 68 40 78 Q34 98 60 100 Q86 98 80 78 Q90 68 80 56 Q68 48 60 60 Z" fill="#F9D3AC" />
+      <ellipse cx="39" cy="79" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="81" cy="79" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={68} dx={12} open={open} happy={happy} />
+      <circle cx="57" cy="77" r="1.4" fill="#8A5A3C" />
+      <circle cx="63" cy="77" r="1.4" fill="#8A5A3C" />
+      <path d="M50 84 Q60 94 70 84" fill="none" stroke="#2B2118" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  hedgehog: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <path d="M20 88 L16 76 L25 72 L18 60 L29 58 L26 45 L38 47 L39 34 L50 40 L56 28 L64 39 L74 31 L78 43 L90 41 L89 54 L101 57 L95 68 L104 76 L98 88 Z" fill="#7A5A3E" stroke="#7A5A3E" strokeWidth="5" strokeLinejoin="round" />
+      <ellipse cx="47" cy="103" rx="9" ry="5" fill="#D9A877" />
+      <ellipse cx="73" cy="103" rx="9" ry="5" fill="#D9A877" />
+      <ellipse cx="60" cy="79" rx="33" ry="25" fill="#F4D9B0" />
+      <ellipse cx="37" cy="86" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="83" cy="86" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={74} dx={13} open={open} happy={happy} />
+      <ellipse cx="60" cy="83" rx="4" ry="3" fill="#2B2118" />
+      <path d="M60 86 Q57 90 54 88 M60 86 Q63 90 66 88" fill="none" stroke="#2B2118" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="88" cy="40" r="8" fill="#E24C3B" />
+      <path d="M88 32 Q89 27 93 26" fill="none" stroke="#4DAA68" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  deer: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <path d="M46 42 Q38 30 40 16 M41 29 L31 22 M74 42 Q82 30 80 16 M79 29 L89 22" fill="none" stroke="#9C6B45" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx="28" cy="54" rx="13" ry="7" fill="#D99A5E" transform="rotate(25 28 54)" />
+      <ellipse cx="92" cy="54" rx="13" ry="7" fill="#D99A5E" transform="rotate(-25 92 54)" />
+      <ellipse cx="28" cy="54" rx="8" ry="4" fill="#F4C9C4" transform="rotate(25 28 54)" />
+      <ellipse cx="92" cy="54" rx="8" ry="4" fill="#F4C9C4" transform="rotate(-25 92 54)" />
+      <ellipse cx="47" cy="103" rx="8" ry="5" fill="#7A5A3E" />
+      <ellipse cx="73" cy="103" rx="8" ry="5" fill="#7A5A3E" />
+      <ellipse cx="60" cy="73" rx="33" ry="31" fill="#D99A5E" />
+      <ellipse cx="60" cy="88" rx="20" ry="14" fill="#FFF0DC" />
+      <circle cx="49" cy="49" r="2.8" fill="#FFF0DC" />
+      <circle cx="60" cy="46" r="2.8" fill="#FFF0DC" />
+      <circle cx="71" cy="49" r="2.8" fill="#FFF0DC" />
+      <ellipse cx="37" cy="79" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="83" cy="79" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={67} dx={14} open={open} happy={happy} />
+      <ellipse cx="60" cy="80" rx="4" ry="3" fill="#2B2118" />
+      <path d="M60 83 Q57 87 54 85 M60 83 Q63 87 66 85" fill="none" stroke="#2B2118" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  unicorn: (open, happy) => (
+    <>
+      <ellipse cx="60" cy="109" rx="32" ry="5.5" fill="#2B2118" opacity="0.13" />
+      <path d="M90 92 Q112 92 106 74" fill="none" stroke="#F08A9E" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M88 97 Q108 102 113 86" fill="none" stroke="#7FBDE8" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M34 50 L32 32 L48 42 Z M86 50 L88 32 L72 42 Z" fill="#FFFDF8" stroke="#FFFDF8" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M53 42 L60 12 L67 42 Z" fill="#F7C948" stroke="#F7C948" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M56 32 L65 28 M55 39 L66 34" fill="none" stroke="#D69B1C" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <ellipse cx="47" cy="103" rx="9" ry="5" fill="#D9C4E4" />
+      <ellipse cx="73" cy="103" rx="9" ry="5" fill="#D9C4E4" />
+      <ellipse cx="60" cy="73" rx="34" ry="32" fill="#FFFDF8" />
+      <path d="M30 92 Q44 106 60 105 Q76 106 90 92 Q76 98 60 98 Q44 98 30 92 Z" fill="#E9DCF0" />
+      <circle cx="45" cy="46" r="9" fill="#F08A9E" />
+      <circle cx="33" cy="57" r="9" fill="#F7C948" />
+      <circle cx="27" cy="71" r="8" fill="#9ED4AC" />
+      <circle cx="57" cy="43" r="7" fill="#A08BDB" />
+      <ellipse cx="38" cy="81" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <ellipse cx="82" cy="81" rx="6" ry="3.5" fill="#F29A7A" opacity="0.65" />
+      <Eyes y={70} dx={13} open={open} happy={happy} />
+      <circle cx="57" cy="82" r="1.4" fill="#C8667A" />
+      <circle cx="63" cy="82" r="1.4" fill="#C8667A" />
+      <path d="M54 87 Q60 92 66 87" fill="none" stroke="#2B2118" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
 };
 
 interface PetSpriteProps {
@@ -282,10 +489,11 @@ interface PetSpriteProps {
   /** happy = 閉眼笑（摸完嗰陣用） */
   mood?: PetMood;
   size?: number;
+  hat?: HatKind;
   className?: string;
 }
 
-export function PetSprite({ kind, mood = 'normal', size = 160, className }: PetSpriteProps) {
+export function PetSprite({ kind, mood = 'normal', size = 160, hat, className }: PetSpriteProps) {
   const happy = mood === 'happy' ? 1 : 0;
   return (
     <svg
@@ -297,6 +505,11 @@ export function PetSprite({ kind, mood = 'normal', size = 160, className }: PetS
       aria-label={PET_NAMES[kind]}
     >
       {DRAW[kind](1 - happy, happy)}
+      {hat && (
+        <g transform={`translate(60 ${HEAD_TOP[kind]})`}>
+          <HatGlyph kind={hat} />
+        </g>
+      )}
     </svg>
   );
 }

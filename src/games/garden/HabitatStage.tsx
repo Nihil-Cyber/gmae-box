@@ -6,6 +6,9 @@ import { PetSprite, PET_NAMES, type PetKind, type PetMood } from './PetSprite'
 import { decoKind, decoSize, isPetKind } from './ids'
 import { size } from './tokens'
 import { IconSprite } from '../../components/IconSprite'
+import { WordPicture } from '../../components/WordPicture'
+import { SceneBackdrop } from './SceneBackdrop'
+import type { HatKind } from './HatSprite'
 import { usePetWander } from './usePetWander'
 
 type Heart = { id: number; dx: number; petId?: string; slot?: number }
@@ -23,6 +26,10 @@ type DragState = {
 }
 
 type Props = {
+  scene: string
+  petHats: Record<string, string>
+  /** 沖緊涼或者玩緊波。 */
+  fx: 'bath' | 'ball' | null
   happySky: boolean
   yardLevel: number
   pets: PetKind[]
@@ -46,7 +53,19 @@ type Props = {
 
 const DRAG_PX = 12
 
+function petScale(count: number): number {
+  if (count >= 13) return 0.44
+  if (count >= 9) return 0.52
+  if (count >= 7) return 0.6
+  if (count >= 5) return 0.68
+  if (count >= 3) return 0.78
+  return count === 2 ? 0.9 : 1
+}
+
 export function HabitatStage({
+  scene,
+  petHats,
+  fx,
   happySky,
   yardLevel,
   pets,
@@ -81,18 +100,7 @@ export function HabitatStage({
     moveDecorRef.current = onMoveDecor
   }, [yardLevel, onMovePet, onMoveDecor])
   const crowd = pets.length >= 3
-  const petPx =
-    pets.length >= 9
-      ? Math.round(size.petPhone * 0.52)
-      : pets.length >= 7
-        ? Math.round(size.petPhone * 0.6)
-        : pets.length >= 5
-          ? Math.round(size.petPhone * 0.68)
-          : crowd
-            ? Math.round(size.petPhone * 0.78)
-            : pets.length === 2
-              ? Math.round(size.petPhone * 0.9)
-              : size.petPhone
+  const petPx = Math.round(size.petPhone * petScale(pets.length))
   const poses = usePetWander(pets, wanderPaused || Boolean(drag))
 
   useEffect(() => {
@@ -187,10 +195,8 @@ export function HabitatStage({
         <IconSprite kind="icon-cookie" size={32} />
       </div>
       <div className={`g-theater is-yard-${yardLevel}`}>
-        <div ref={sceneRef} className={`g-scene ${happySky ? 'is-happy' : 'is-calm'} ${drag ? 'is-hold' : ''}`}>
-          <div className="g-hill g-hill-far" />
-          <div className="g-hill g-hill-mid" />
-          <div className="g-hill g-hill-near" />
+        <div ref={sceneRef} className={`g-scene is-scene-${scene} ${happySky ? 'is-happy' : 'is-calm'} ${drag ? 'is-hold' : ''}`}>
+          <SceneBackdrop scene={scene} />
           <div className="g-stitch" />
           {skyItems.map((id) => (
             <DecoButton
@@ -251,13 +257,25 @@ export function HabitatStage({
                   >
                     <span className="g-pet-face" style={{ transform: `scaleX(${pose?.face ?? 1})` }}>
                       <span className={petPatting ? 'pet-pat' : 'pet-idle'}>
-                        <PetSprite kind={kind} mood={petMood} size={petPx} />
+                        <PetSprite kind={kind} mood={petMood} size={petPx} hat={petHats[kind] as HatKind | undefined} />
                       </span>
                     </span>
+                    {fx === 'bath' && (
+                      <span className="g-bubbles" aria-hidden>
+                        <i /><i /><i /><i /><i /><i />
+                      </span>
+                    )}
                   </span>
                 </button>
               )
             })
+          )}
+          {fx === 'ball' && (
+            <span className="g-ball" aria-hidden>
+              <span>
+                <WordPicture id="ball" />
+              </span>
+            </span>
           )}
           {hearts.map((heart) => {
             const petId = heart.petId ?? pets[heart.slot ?? 0]

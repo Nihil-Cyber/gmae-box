@@ -11,6 +11,7 @@ import { IconSprite, StarMark } from '../components/IconSprite'
 import { ShapeFigure } from '../components/ShapeFigure'
 import { WordPicture } from '../components/WordPicture'
 import { ColumnMath } from '../components/ColumnMath'
+import { K3ArtView, K3FigureView } from '../components/K3Figure'
 import { FindGrid } from '../components/FindGrid'
 import { TileOrder } from '../components/TileOrder'
 import { speak, stopSpeaking } from '../lib/speech'
@@ -18,7 +19,7 @@ import { speak, stopSpeaking } from '../lib/speech'
 const TOTAL = 10
 
 function sameKey(q: Question): string {
-  return JSON.stringify([q.prompt, q.expression, q.picture, q.figures, q.answer])
+  return JSON.stringify([q.prompt, q.expression, q.picture, q.figures, q.k3, q.answer])
 }
 
 type Props = {
@@ -350,6 +351,7 @@ export function QuizGame({
                 <WordPicture id={question.picture} label={question.prompt} />
               </div>
             )}
+            {question.k3 && <K3FigureView figure={question.k3} label={question.prompt} />}
             {question.column && (
               <ColumnMath
                 a={question.column.a}
@@ -457,18 +459,20 @@ export function QuizGame({
 
           {question.input === 'choice' && (
             <div
-              className={`choice-list ${question.choices?.every((c) => c.length <= 2) ? 'two-col' : ''}`}
+              className={`choice-list ${question.choiceArt ? 'art-row' : question.twoCol || question.choices?.every((c) => c.length <= 2) ? 'two-col' : ''}`}
             >
               {question.choices?.map((choice) => {
+                const art = question.choiceArt?.[choice]
                 const button = (
                   <button
                     key={choice}
                     type="button"
-                    className={`choice-btn ${choice.length <= 2 ? 'han' : ''}`}
+                    className={`choice-btn ${art ? 'has-art' : choice.length <= 2 ? 'han' : ''}`}
                     disabled={feedback === 'ok' || feedback === 'reveal'}
                     onClick={() => check(choice)}
                   >
-                    {choice}
+                    {art && <K3ArtView art={art} />}
+                    {art ? <small>{choice}</small> : choice}
                   </button>
                 )
                 if (!question.choiceSpeak) return button

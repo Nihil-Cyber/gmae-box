@@ -6,6 +6,7 @@ export type IconKind =
   | 'home-addsub'
   | 'home-muldiv'
   | 'home-olympiad'
+  | 'home-k3'
   | 'home-sudoku'
   | 'home-smart-sudoku'
   | 'home-shapes'
@@ -27,6 +28,7 @@ export type IconKind =
   | 'icon-back'
   | 'icon-cookie'
   | 'icon-heart'
+  | 'icon-gift'
   | 'upgrade-slots'
   | 'upgrade-yard'
   | 'mascot'
@@ -37,6 +39,7 @@ const VIEW: Record<IconKind, string> = {
   'home-addsub': '0 0 256 256',
   'home-muldiv': '0 0 256 256',
   'home-olympiad': '0 0 256 256',
+  'home-k3': '0 0 256 256',
   'home-sudoku': '0 0 256 256',
   'home-smart-sudoku': '0 0 256 256',
   'home-shapes': '0 0 256 256',
@@ -58,6 +61,7 @@ const VIEW: Record<IconKind, string> = {
   'icon-back': '0 0 128 128',
   'icon-cookie': '0 0 128 128',
   'icon-heart': '0 0 128 128',
+  'icon-gift': '0 0 128 128',
   'upgrade-slots': '0 0 128 128',
   'upgrade-yard': '0 0 128 128',
   'mascot': '0 0 120 120',
@@ -69,6 +73,7 @@ const DEFAULT_SIZE: Record<IconKind, number> = {
   'home-addsub': 56,
   'home-muldiv': 56,
   'home-olympiad': 56,
+  'home-k3': 56,
   'home-sudoku': 56,
   'home-smart-sudoku': 56,
   'home-shapes': 56,
@@ -90,6 +95,7 @@ const DEFAULT_SIZE: Record<IconKind, number> = {
   'icon-back': 28,
   'icon-cookie': 28,
   'icon-heart': 28,
+  'icon-gift': 28,
   'upgrade-slots': 28,
   'upgrade-yard': 28,
   'mascot': 92,
@@ -129,6 +135,32 @@ const DRAW: Record<Exclude<IconKind, 'icon-cookie'>, JSX.Element> = {
         <g transform="rotate(45 110 110)"><rect x="86.0" y="35.0" width="48" height="150" rx="18.5" fill="#FFF4D6" /><rect x="35.0" y="86.0" width="150" height="48" rx="18.5" fill="#FFF4D6" /></g>
         <ellipse cx="72" cy="66" rx="16" ry="6" fill="#FFFFFF" opacity="0.6" transform="rotate(45 72 66)" />
         <g transform="translate(0 5)"><rect x="166" y="180" width="68" height="16" rx="8" fill="#D9A12A" /><circle cx="200" cy="160" r="9.5" fill="#D9A12A" /><circle cx="200" cy="216" r="9.5" fill="#D9A12A" /></g><rect x="166" y="180" width="68" height="16" rx="8" fill="#F7C948" /><circle cx="200" cy="160" r="9.5" fill="#F7C948" /><circle cx="200" cy="216" r="9.5" fill="#F7C948" />
+    </>
+  ),
+  'home-k3': (
+    <>
+      <ellipse cx="128" cy="232" rx="104" ry="10" fill="#2B2118" opacity="0.13" />
+      <rect x="30" y="138" width="92" height="92" rx="16" fill="#B93A2C" />
+      <rect x="30" y="130" width="92" height="92" rx="16" fill="#E24C3B" />
+      <ellipse cx="54" cy="146" rx="13" ry="6" fill="#FFFFFF" opacity="0.4" />
+      <circle cx="76" cy="176" r="24" fill="#FFFDF8" />
+      <rect x="134" y="138" width="92" height="92" rx="16" fill="#1F5A8A" />
+      <rect x="134" y="130" width="92" height="92" rx="16" fill="#2B78B5" />
+      <ellipse cx="158" cy="146" rx="13" ry="6" fill="#FFFFFF" opacity="0.4" />
+      <path d="M180 152 L206 198 H154 Z" fill="#FFFDF8" stroke="#FFFDF8" strokeWidth="6" strokeLinejoin="round" />
+      <rect x="82" y="36" width="92" height="92" rx="16" fill="#E0A92E" />
+      <rect x="82" y="28" width="92" height="92" rx="16" fill="#F7C948" />
+      <ellipse cx="106" cy="44" rx="13" ry="6" fill="#FFFFFF" opacity="0.4" />
+      <path d="M110 54 Q128 42 142 56 Q148 70 128 74 Q152 76 146 96 Q132 110 110 96" stroke="#2B2118" strokeWidth="13" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </>
+  ),
+  'icon-gift': (
+    <>
+      <rect x="20" y="58" width="88" height="58" rx="10" fill="#B93A2C" />
+      <rect x="20" y="52" width="88" height="58" rx="10" fill="#E24C3B" />
+      <rect x="12" y="38" width="104" height="26" rx="9" fill="#F08A6E" />
+      <rect x="54" y="38" width="20" height="72" fill="#FFF8E8" />
+      <path d="M64 38 Q28 38 34 18 Q48 8 64 38 Q80 8 94 18 Q100 38 64 38 Z" fill="none" stroke="#FFF8E8" strokeWidth="9" strokeLinejoin="round" />
     </>
   ),
   'home-olympiad': (

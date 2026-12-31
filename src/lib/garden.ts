@@ -23,6 +23,14 @@ export const PETS: ShopItem[] = [
   { id: 'pig', name: '豬仔', emoji: '', cost: 14, blurb: '圓嘟嘟，好溫柔' },
   { id: 'turtle', name: '烏龜', emoji: '', cost: 22, blurb: '慢慢行都追到你' },
   { id: 'owl', name: '貓頭鷹', emoji: '', cost: 24, blurb: '夜晚都陪住你' },
+  { id: 'fox', name: '狐狸仔', emoji: '', cost: 20, blurb: '聰明又醒目' },
+  { id: 'koala', name: '樹熊', emoji: '', cost: 22, blurb: '攬住就唔放手' },
+  { id: 'elephant', name: '小象', emoji: '', cost: 26, blurb: '長鼻仔會噴水' },
+  { id: 'lion', name: '小獅子', emoji: '', cost: 30, blurb: '鬃毛好威風' },
+  { id: 'monkey', name: '馬騮仔', emoji: '', cost: 20, blurb: '最鍾意食香蕉' },
+  { id: 'hedgehog', name: '刺蝟', emoji: '', cost: 18, blurb: '背脊帶住個小蘋果' },
+  { id: 'deer', name: '小鹿', emoji: '', cost: 26, blurb: '身上有白色小點' },
+  { id: 'unicorn', name: '獨角獸', emoji: '', cost: 45, blurb: '彩虹鬃毛好夢幻' },
 ]
 
 export const DECORS: ShopItem[] = [
@@ -47,6 +55,36 @@ export const DECORS: ShopItem[] = [
   { id: 'bush', name: '莓果樹叢', emoji: '', cost: 9, blurb: '結滿紅莓果', layer: 'ground' },
   { id: 'snowman', name: '雪人', emoji: '', cost: 10, blurb: '冬天一齊堆雪', layer: 'ground' },
   { id: 'pinwheel', name: '風車', emoji: '', cost: 6, blurb: '風一吹就轉', layer: 'ground' },
+  { id: 'butterfly', name: '蝴蝶', emoji: '', cost: 6, blurb: '拍拍翼，飛嚟飛去', layer: 'sky' },
+  { id: 'airballoon', name: '熱氣球', emoji: '', cost: 16, blurb: '帶你飛上天空', layer: 'sky' },
+  { id: 'shootingstar', name: '流星', emoji: '', cost: 10, blurb: '快啲許個願', layer: 'sky' },
+  { id: 'slide', name: '滑梯', emoji: '', cost: 14, blurb: '咻一聲滑落嚟', layer: 'ground' },
+  { id: 'picnic', name: '野餐墊', emoji: '', cost: 8, blurb: '一齊食茶點', layer: 'ground' },
+  { id: 'tent', name: '帳幕', emoji: '', cost: 14, blurb: '入去講故仔', layer: 'ground' },
+  { id: 'castle', name: '城堡', emoji: '', cost: 35, blurb: '公主同王子住呢度', layer: 'ground' },
+  { id: 'campfire', name: '營火', emoji: '', cost: 9, blurb: '圍埋一齊暖笠笠', layer: 'ground' },
+  { id: 'bridge', name: '小橋', emoji: '', cost: 12, blurb: '行過去探朋友', layer: 'ground' },
+  { id: 'mailbox', name: '郵箱', emoji: '', cost: 7, blurb: '今日有冇信呀？', layer: 'ground' },
+  { id: 'sandbox', name: '沙池', emoji: '', cost: 10, blurb: '砌個沙堡壘', layer: 'ground' },
+  { id: 'train', name: '小火車', emoji: '', cost: 18, blurb: '嘟嘟！開車喇', layer: 'ground' },
+]
+
+export const HATS = [
+  { id: 'bow', name: '蝴蝶結', emoji: '', cost: 5, blurb: '紅卜卜，好醒目' },
+  { id: 'party', name: '派對帽', emoji: '', cost: 6, blurb: '日日都似生日' },
+  { id: 'straw', name: '草帽', emoji: '', cost: 8, blurb: '去郊遊戴啱晒' },
+  { id: 'beanie', name: '冷帽', emoji: '', cost: 8, blurb: '凍凍哋都唔怕' },
+  { id: 'flowers', name: '花環', emoji: '', cost: 10, blurb: '香噴噴嘅小花' },
+  { id: 'crown', name: '皇冠', emoji: '', cost: 20, blurb: '家園嘅小國王' },
+] as const satisfies readonly ShopItem[]
+
+export const SCENES: ShopItem[] = [
+  { id: 'day', name: '日頭草地', emoji: '', cost: 0, blurb: '陽光普照嘅家園' },
+  { id: 'sunset', name: '黃昏', emoji: '', cost: 10, blurb: '天空變橙色' },
+  { id: 'night', name: '星夜', emoji: '', cost: 12, blurb: '滿天星星' },
+  { id: 'snow', name: '雪地', emoji: '', cost: 15, blurb: '落緊雪，白茫茫' },
+  { id: 'beach', name: '沙灘', emoji: '', cost: 15, blurb: '聽住海浪聲' },
+  { id: 'candy', name: '糖果國', emoji: '', cost: 22, blurb: '粉紅色嘅甜夢' },
 ]
 
 export const DECOR_SPOT: Record<string, { left: string; top: string }> = {
@@ -71,6 +109,18 @@ export const DECOR_SPOT: Record<string, { left: string; top: string }> = {
   bush: { left: '80%', top: '60%' },
   snowman: { left: '10%', top: '62%' },
   pinwheel: { left: '48%', top: '54%' },
+  butterfly: { left: '20%', top: '26%' },
+  airballoon: { left: '70%', top: '18%' },
+  shootingstar: { left: '34%', top: '10%' },
+  slide: { left: '26%', top: '58%' },
+  picnic: { left: '62%', top: '80%' },
+  tent: { left: '14%', top: '66%' },
+  castle: { left: '76%', top: '50%' },
+  campfire: { left: '44%', top: '78%' },
+  bridge: { left: '54%', top: '72%' },
+  mailbox: { left: '90%', top: '72%' },
+  sandbox: { left: '34%', top: '80%' },
+  train: { left: '60%', top: '64%' },
 }
 
 export function petById(id: string): ShopItem | undefined {
@@ -130,6 +180,8 @@ export function defaultPetSpot(index: number, total: number): GardenSpot {
   const n = Math.max(1, total)
   const xs = petRowXs(n)
   const x = xs[Math.min(Math.max(0, index), xs.length - 1)] ?? 50
+  // 多過 10 隻就分三行企，唔會全部疊埋一條線。
+  if (n > 10) return { x, y: 62 + (index % 3) * 11 }
   return { x, y: 74 + (index % 2) * 6 }
 }
 
@@ -176,8 +228,21 @@ export function normalizeGarden(garden: Partial<GardenState> | GardenState): Gar
   const placedPets = (fromList.length ? fromList : fallback).slice(0, petSlots)
   const yardLevel = clamp(base.yardLevel ?? 0, 0, MAX_YARD_LEVEL)
   const placedDecor = base.placedDecor.filter((id) => base.ownedDecor.includes(id) && Boolean(decorById(id)))
+  const ownedHats = (Array.isArray(base.ownedHats) ? base.ownedHats : []).filter((id) => HATS.some((h) => h.id === id))
+  const petHats = Object.fromEntries(
+    Object.entries(base.petHats ?? {}).filter(([pet, hat]) => owned.includes(pet) && ownedHats.includes(hat)),
+  )
+  const ownedScenes = SCENES.filter(
+    (s) => s.id === 'day' || (Array.isArray(base.ownedScenes) && base.ownedScenes.includes(s.id)),
+  ).map((s) => s.id)
   return {
     ...base,
+    ownedHats,
+    petHats,
+    ownedScenes,
+    scene: ownedScenes.includes(base.scene) ? base.scene : 'day',
+    clean: Number.isFinite(base.clean) ? clamp(base.clean, 0, 100) : 80,
+    lastGift: typeof base.lastGift === 'string' ? base.lastGift : null,
     ownedPets: owned,
     placedPets,
     placedDecor,
@@ -210,6 +275,7 @@ export function tickGarden(garden: GardenState, now = Date.now()): GardenState {
     ...base,
     hunger: clamp(base.hunger - hours * 7, 0, 100),
     happiness: clamp(base.happiness - hours * 5, 0, 100),
+    clean: clamp(base.clean - hours * 4, 0, 100),
     lastTick: now,
   }
 }
@@ -234,9 +300,54 @@ export function feedGarden(
   }
 }
 
+type Purse = { garden: GardenState; stars: number }
+
+export const GIFT_STARS = 3
+
+export function dayKey(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+}
+
+/** 每日一次嘅禮物；同一日再撳都唔會多俾。 */
+export function claimGift(garden: GardenState, stars: number, today = dayKey()): Purse {
+  if (garden.lastGift === today) return { garden, stars }
+  return { garden: { ...garden, lastGift: today }, stars: stars + GIFT_STARS }
+}
+
+/** 買帽仔或者背景；星星唔夠、買咗、冇呢件貨都原封不動。 */
+export function buyLook(garden: GardenState, stars: number, kind: 'hats' | 'scenes', id: string): Purse {
+  const item = (kind === 'hats' ? HATS : SCENES).find((x) => x.id === id)
+  const owned = kind === 'hats' ? garden.ownedHats : garden.ownedScenes
+  if (!item || owned.includes(id) || stars < item.cost) return { garden, stars }
+  return {
+    stars: stars - item.cost,
+    garden:
+      kind === 'hats'
+        ? { ...garden, ownedHats: [...garden.ownedHats, id] }
+        : { ...garden, ownedScenes: [...garden.ownedScenes, id], scene: id },
+  }
+}
+
+/** 戴緊同一頂就除低，否則換上。 */
+export function wearHat(garden: GardenState, pet: string, hat: string): GardenState {
+  if (!garden.ownedPets.includes(pet) || !garden.ownedHats.includes(hat)) return garden
+  const { [pet]: current, ...rest } = garden.petHats
+  return { ...garden, petHats: current === hat ? rest : { ...rest, [pet]: hat } }
+}
+
+export function bathePets(garden: GardenState, now = Date.now()): GardenState {
+  return { ...garden, clean: 100, happiness: Math.min(100, garden.happiness + 5), lastTick: now }
+}
+
+export function playBall(garden: GardenState, now = Date.now()): GardenState {
+  return { ...garden, happiness: Math.min(100, garden.happiness + 15), lastTick: now }
+}
+
 export function petMood(garden: GardenState): string {
   if (garden.placedPets.length === 0) return '去商店領養一隻寵物啦！'
   if (garden.hunger < 25) return '肚餓喇，想食零食。'
+  if (garden.clean < 25) return '身上污糟咗，想沖個涼。'
   if (garden.happiness < 30) return '有啲悶，摸一摸佢啦。'
   if (garden.happiness > 75 && garden.hunger > 60) return '好開心，想同你玩！'
   return '乖乖哋等緊你。'

@@ -1,5 +1,10 @@
 import type { ShapeFigure as Figure, ShapeKind } from '../types'
 
+/** 淨係個形狀，俾其他 SVG 入面用；顏色由外面 <g> 定。 */
+export function ShapeGlyph({ kind }: { kind: ShapeKind }) {
+  return geometry(kind)
+}
+
 function geometry(kind: ShapeKind) {
   switch (kind) {
     case 'circle':

@@ -1,16 +1,29 @@
 import {
   DECORS,
+  HATS,
   MAX_PET_SLOTS,
   MAX_YARD_LEVEL,
   PETS,
+  SCENES,
   SLOT_COST,
   nextSlotCost,
   nextYardCost,
   type ShopItem,
 } from '../../lib/garden'
+import { HatPicker } from './HatPicker'
 import { ShopCard } from './ShopCard'
+import { isPetKind } from './ids'
+import type { PetKind } from './PetSprite'
 
-export type ShopKind = 'pets' | 'decor' | 'upgrade'
+export type ShopKind = 'pets' | 'decor' | 'hats' | 'scenes' | 'upgrade'
+
+const TABS: { id: ShopKind; name: string }[] = [
+  { id: 'pets', name: '寵物' },
+  { id: 'decor', name: '裝飾' },
+  { id: 'hats', name: '帽仔' },
+  { id: 'scenes', name: '背景' },
+  { id: 'upgrade', name: '升級' },
+]
 
 type Props = {
   shopKind: ShopKind
@@ -19,10 +32,16 @@ type Props = {
   ownedDecor: string[]
   placedDecor: string[]
   placedPets: string[]
+  ownedHats: string[]
+  petHats: Record<string, string>
+  hatPet: PetKind | undefined
+  ownedScenes: string[]
+  scene: string
   petSlots: number
   yardLevel: number
   flashId: string | null
   shakeId: string | null
+  onHatPet: (pet: PetKind) => void
   onKind: (kind: ShopKind) => void
   onBuy: (item: ShopItem, kind: ShopKind) => void
   onUse: (item: ShopItem) => void
@@ -35,10 +54,16 @@ export function ShopPanel({
   ownedDecor,
   placedDecor,
   placedPets,
+  ownedHats,
+  petHats,
+  hatPet,
+  ownedScenes,
+  scene,
   petSlots,
   yardLevel,
   flashId,
   shakeId,
+  onHatPet,
   onKind,
   onBuy,
   onUse,
@@ -67,31 +92,37 @@ export function ShopPanel({
           : `草地同天空闊一格（${yardLevel} → ${yardLevel + 1}）`,
     },
   ]
-  const items = shopKind === 'pets' ? PETS : shopKind === 'decor' ? DECORS : upgrades
+  const items: readonly ShopItem[] = { pets: PETS, decor: DECORS, hats: HATS, scenes: SCENES, upgrade: upgrades }[shopKind]
+  const owned = { pets: ownedPets, decor: ownedDecor, hats: ownedHats, scenes: ownedScenes, upgrade: null }[shopKind]
+  const inUse: string[] = {
+    pets: placedPets,
+    decor: placedDecor,
+    hats: hatPet && petHats[hatPet] ? [petHats[hatPet]] : [],
+    scenes: [scene],
+    upgrade: [],
+  }[shopKind]
 
   return (
     <div>
       <div className="g-awning" aria-hidden />
       <div className="g-shop">
-        <div className="g-subtabs is-three">
-          <button type="button" className={shopKind === 'pets' ? 'is-on' : ''} onClick={() => onKind('pets')}>
-            寵物
-          </button>
-          <button type="button" className={shopKind === 'decor' ? 'is-on' : ''} onClick={() => onKind('decor')}>
-            裝飾
-          </button>
-          <button type="button" className={shopKind === 'upgrade' ? 'is-on' : ''} onClick={() => onKind('upgrade')}>
-            升級
-          </button>
+        <div className="g-subtabs is-five">
+          {TABS.map(({ id, name }) => (
+            <button key={id} type="button" className={shopKind === id ? 'is-on' : ''} onClick={() => onKind(id)}>
+              {name}
+            </button>
+          ))}
         </div>
+        {owned && (
+          <p className="g-count">
+            收集咗 {owned.length} / {items.length}
+          </p>
+        )}
+        {shopKind === 'hats' && (
+          <HatPicker pets={ownedPets.filter(isPetKind)} petHats={petHats} selected={hatPet} onSelect={onHatPet} />
+        )}
         <div className="g-shop-grid">
           {items.map((item) => {
-            const owned =
-              shopKind === 'pets'
-                ? ownedPets.includes(item.id)
-                : shopKind === 'decor'
-                  ? ownedDecor.includes(item.id)
-                  : false
             const maxed =
               shopKind === 'upgrade' &&
               ((item.id === 'upgrade-slots' && petSlots >= MAX_PET_SLOTS) ||
@@ -101,9 +132,9 @@ export function ShopPanel({
                 key={item.id}
                 item={item}
                 kind={shopKind}
-                owned={owned}
+                owned={Boolean(owned?.includes(item.id))}
                 active={false}
-                placed={placedPets.includes(item.id) || placedDecor.includes(item.id)}
+                placed={inUse.includes(item.id)}
                 maxed={maxed}
                 stars={stars}
                 flashing={flashId === item.id}
